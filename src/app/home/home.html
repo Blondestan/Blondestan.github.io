@@ -155,7 +155,11 @@
           </div>
         }
       </dl>
-      <a class="button leave" [routerLink]="['/project', project.name]" [queryParams]="seasons.linkParams">Check it out</a>
+      @if (playAt(project, seasons.linkParams); as address) {
+        <a class="button leave" [href]="address" (click)="visit.leaveFor(project.name)">Check it out</a>
+      } @else {
+        <a class="button leave" [routerLink]="['/project', project.name]" [queryParams]="seasons.linkParams">Check it out</a>
+      }
     </article>
   }
 </app-scroll>

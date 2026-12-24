@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import profile from '../../../content/profile.json';
-import { Project, projectSummary, projectTitle } from '../projects/project';
+import { Project, playAddress, projectSummary, projectTitle } from '../projects/project';
 import { ProjectsService } from '../projects/projects.service';
 import { Scroll } from '../scroll/scroll';
 import { SEASON_COPY } from '../season/season';
@@ -26,10 +26,11 @@ export class Home {
   protected readonly profile = profile;
   protected readonly title = projectTitle;
   protected readonly summary = projectSummary;
+  protected readonly playAt = playAddress;
   protected readonly seasons = inject(SeasonService);
   protected readonly copy = SEASON_COPY[this.seasons.season];
   protected readonly store = inject(ProjectsService);
-  private readonly visit = inject(VisitService);
+  protected readonly visit = inject(VisitService);
 
   protected readonly scroll = signal<OpenScroll>(this.visit.arrived ? null : 'about');
   protected readonly hovered = signal<number | null>(null);

@@ -34,9 +34,6 @@
   background: linear-gradient(90deg, var(--paper-edge), transparent 6% 94%, var(--paper-edge)), var(--paper);
   box-shadow: 0 14px 30px rgb(0 0 0 / 0.25);
 }
-.sheet.playing {
-  max-width: 76rem;
-}
 h1 {
   font-size: clamp(2.3rem, 7vw, 3.5rem);
   overflow-wrap: anywhere;
@@ -44,13 +41,6 @@ h1 {
 .intro {
   max-width: 40rem;
   font-size: 1.25rem;
-}
-iframe {
-  width: 100%;
-  height: min(74dvh, 46rem);
-  border: 0;
-  border-radius: 4px;
-  background: var(--sky);
 }
 dl {
   display: grid;

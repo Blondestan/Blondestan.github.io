@@ -15,8 +15,9 @@ const project = (fields: Partial<Project>): Project => ({
 });
 
 describe('project', () => {
-  it('frames only a folder on this site', () => {
-    expect(playAddress(project({ playUrl: '/game/' }), 'winter')).toBe('/game/?season=winter');
+  it('opens only a folder on this site', () => {
+    expect(playAddress(project({ playUrl: '/game/' }), {})).toBe('/game/');
+    expect(playAddress(project({ playUrl: '/game/' }), { season: 'winter' })).toBe('/game/?season=winter');
     for (const playUrl of [
       '',
       '/',
@@ -30,7 +31,7 @@ describe('project', () => {
       '/\\evil/',
       '/a/\n',
     ]) {
-      expect(playAddress(project({ playUrl }), 'winter')).toBeNull();
+      expect(playAddress(project({ playUrl }), {})).toBeNull();
     }
   });
 

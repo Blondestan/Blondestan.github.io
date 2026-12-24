@@ -25,7 +25,7 @@ Dave's (Blondestan) public page: a low-poly 3D world that follows the season, wi
 - Never commit the CV, a phone number, a home address or an email address. A test checks `profile.json`.
 - Text from GitHub is untrusted. Clean it in `scripts/build_projects.py` and show it only through Angular bindings, never `innerHTML`.
 - Keep the content policy in `src/index.html` strict: no inline scripts and no other servers. Fonts are bundled.
-- `bypassSecurityTrustResourceUrl` is allowed only on the result of `playAddress`. Project frames keep `sandbox="allow-scripts"` and nothing more.
+- Links to projects that run on this site come only from `playAddress`. Never use `bypassSecurityTrust...`.
 - Pin GitHub Actions to a commit. Give each job only the permissions it needs.
 - Every bug fix comes with a test that fails without it. Do not duplicate code.
 - Small commits with short messages in the imperative.
@@ -33,4 +33,4 @@ Dave's (Blondestan) public page: a low-poly 3D world that follows the season, wi
 
 ## Related
 
-A repository with GitHub Pages turned on is playable at `/project/<name>`. The game `seasonal-tic-tac-toe` shares the palettes and fonts in `src/styles.css`; tell its repository about changes.
+"Check it out" opens a repository with GitHub Pages at its own address, `/<name>/`. The others get a subpage at `/project/<name>`. The game `seasonal-tic-tac-toe` shares the palettes and fonts in `src/styles.css`; tell its repository about changes.

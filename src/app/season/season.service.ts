@@ -10,7 +10,7 @@ export class SeasonService {
 
   readonly season = resolveSeason(this.requested, new Date());
   /** Keeps a chosen season while moving between pages. */
-  readonly linkParams = this.requested === this.season ? { season: this.season } : {};
+  readonly linkParams: { season?: string } = this.requested === this.season ? { season: this.season } : {};
 
   constructor() {
     this.document.documentElement.dataset['season'] = this.season;

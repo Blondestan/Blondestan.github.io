@@ -9,32 +9,12 @@ test('text from GitHub is never run as HTML or script', async ({ page }) => {
   expect(await page.evaluate(() => 'hacked' in window)).toBe(false);
 });
 
-test('dangerous links and frame addresses are neutralised', async ({ page }) => {
+test('dangerous links are neutralised', async ({ page }) => {
   await mockProjects(page, [{ ...PROJECT, siteUrl: 'javascript:alert(1)', playUrl: '//evil.example/' }]);
   await page.goto('/project/game');
   await expect(page.getByRole('link', { name: 'See the code on GitHub' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open its website' })).toHaveCount(0);
-  await expect(page.locator('iframe')).toHaveCount(0);
-});
-
-test('a playable project runs in a sandbox without access to this page', async ({ page }) => {
-  await mockProjects(page, [PROJECT]);
-  await page.route('**/game/**', (route) =>
-    route.fulfill({
-      contentType: 'text/html',
-      body: `<p id="out">waiting</p><script>
-        let result = [];
-        try { parent.document.title; result.push('parent open'); } catch { result.push('parent closed'); }
-        try { localStorage.length; result.push('storage open'); } catch { result.push('storage closed'); }
-        document.getElementById('out').textContent = result.join(', ');
-      </script>`,
-    }),
-  );
-  await page.goto('/project/game?season=autumn');
-  const frame = page.locator('iframe');
-  await expect(frame).toHaveAttribute('sandbox', 'allow-scripts');
-  await expect(frame).toHaveAttribute('src', '/game/?season=autumn');
-  await expect(page.frameLocator('iframe').locator('#out')).toHaveText('parent closed, storage closed');
+  await expect(page.getByRole('link', { name: 'Open it', exact: true })).toHaveCount(0);
 });
 
 test('the content policy blocks inline scripts, eval and other servers', async ({ page }) => {
@@ -66,6 +46,6 @@ for (const path of [
   test(`an unknown project stays harmless: ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: 'No such project' })).toBeVisible();
-    await expect(page.locator('iframe')).toHaveCount(0);
+    await expect(page.getByRole('link')).toHaveCount(1);
   });
 }

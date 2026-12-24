@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
-import { DomSanitizer, Title } from '@angular/platform-browser';
+import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { VisitService } from '../home/visit.service';
 import { playAddress, projectSummary, projectTitle } from '../projects/project';
@@ -21,22 +21,16 @@ export class ProjectPage {
   protected readonly store = inject(ProjectsService);
   protected readonly seasons = inject(SeasonService);
   protected readonly project = computed(() => this.store.projects().find((project) => project.name === this.name()));
-  protected readonly frame = computed(() => {
-    const project = this.project();
-    const address = project && playAddress(project, this.seasons.season);
-    // Safe to trust: playAddress only returns a single folder on this site.
-    return address ? this.sanitizer.bypassSecurityTrustResourceUrl(address) : null;
-  });
-  private readonly sanitizer = inject(DomSanitizer);
+  protected readonly playAt = playAddress;
+  protected readonly visit = inject(VisitService);
 
   constructor() {
     const page = inject(Title);
-    const visit = inject(VisitService);
-    visit.arrived = true;
+    this.visit.arrived = true;
     effect(() => {
       const project = this.project();
       page.setTitle(project ? `${projectTitle(project.name)}, David Ivušić` : 'Project, David Ivušić');
-      if (project) visit.lastProject = project.name;
+      if (project) this.visit.lastProject = project.name;
     });
   }
 }

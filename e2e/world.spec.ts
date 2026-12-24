@@ -55,6 +55,20 @@ test('a sign leads to the project scroll and its own page, and back without the 
   await expect(page.locator('html')).toHaveAttribute('data-season', 'winter');
 });
 
+test('a playable project opens at its own address, and the way back skips the introduction', async ({ page }) => {
+  await page.route('**/seasonal-tic-tac-toe/', (route) => route.fulfill({ contentType: 'text/html', body: '<a href="/">Main page</a>' }));
+  await page.goto('/');
+  await goOutside(page);
+  await page.getByRole('button', { name: /^Seasonal tic tac toe/ }).dispatchEvent('click');
+  await page.getByRole('link', { name: 'Check it out' }).click();
+  await expect(page).toHaveURL('/seasonal-tic-tac-toe/');
+  await page.getByRole('link', { name: 'Main page' }).click();
+  await expect(page.locator('.sign').first()).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('dialog', { name: 'About David Ivušić' })).toBeVisible();
+});
+
 test('every project is in the list, also without WebGL', async ({ page }) => {
   await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
   await page.goto('/?season=summer');

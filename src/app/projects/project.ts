@@ -38,9 +38,10 @@ export function parseProjects(data: unknown): Project[] {
 
 const PLAY_PATH = /^\/[A-Za-z0-9._-]*[A-Za-z0-9_-][A-Za-z0-9._-]*\/$/;
 
-/** The only addresses that may go in a frame: one folder on this site. */
-export function playAddress(project: Project, season: string): string | null {
-  return PLAY_PATH.test(project.playUrl) ? `${project.playUrl}?season=${encodeURIComponent(season)}` : null;
+/** Address of a project that runs on this site, or null. Only a single folder of this site is accepted. */
+export function playAddress(project: Project, params: { season?: string }): string | null {
+  if (!PLAY_PATH.test(project.playUrl)) return null;
+  return params.season ? `${project.playUrl}?season=${encodeURIComponent(params.season)}` : project.playUrl;
 }
 
 /** "seasonal-tic-tac-toe" reads better as "Seasonal tic tac toe". */
