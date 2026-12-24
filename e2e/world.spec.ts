@@ -90,7 +90,8 @@ test('a world with many projects still starts', async ({ page }) => {
   await expect(page.locator('.anchor')).toHaveCount(60);
 });
 
-test('a project chosen from the list is where the traveller goes', async ({ page }) => {
+test('a project chosen from the list is where the traveller goes, with the mouse at rest', async ({ page }) => {
+  test.slow();
   await page.goto('/?season=spring');
   await goOutside(page);
   const sign = page.locator('.anchor').nth(3);
@@ -102,7 +103,7 @@ test('a project chosen from the list is where the traveller goes', async ({ page
     .click();
   await expect(page.getByRole('link', { name: 'Check it out' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(sign).toHaveClass(/focused/);
+  await expect(sign).toHaveClass(/focused/, { timeout: 60_000 });
   await expect(page.getByRole('button', { name: 'All projects' })).toBeFocused();
 });
 

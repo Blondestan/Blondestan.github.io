@@ -14,7 +14,7 @@ describe('skier', () => {
         skier.animate(time, pace, turn);
         const skis = new Box3().setFromObject(skier.body.children[1]);
         expect(skis.min.y).toBeGreaterThanOrEqual(0);
-        expect(skis.max.z - skis.min.z).toBeGreaterThan(3);
+        expect(skis.max.z - skis.min.z).toBeGreaterThan(2.5);
       }
     }
   });

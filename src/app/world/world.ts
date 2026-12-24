@@ -289,7 +289,19 @@ export class World {
       const box = canvas.getBoundingClientRect();
       return new Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
     };
-    canvas.addEventListener('pointermove', (event) => (this.pointer = locate(event)), options);
+    // Browsers repeat the last position when a scroll closes under a resting mouse. That is not steering.
+    let seen = '';
+    const position = (event: PointerEvent) => `${event.clientX},${event.clientY}`;
+    canvas.addEventListener(
+      'pointermove',
+      (event) => {
+        if (position(event) !== seen) this.pointer = locate(event);
+      },
+      options,
+    );
+    for (const type of ['pointermove', 'pointerdown'] as const) {
+      window.addEventListener(type, (event) => (seen = position(event)), options);
+    }
     canvas.addEventListener(
       'pointerdown',
       (event) => {
