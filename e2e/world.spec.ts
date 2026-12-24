@@ -60,6 +60,10 @@ test('a playable project opens at its own address, and the way back skips the in
   await page.goto('/');
   await goOutside(page);
   await page.getByRole('button', { name: /^Seasonal tic tac toe/ }).dispatchEvent('click');
+  await expect(page.getByRole('link', { name: 'See the code on GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/Blondestan/seasonal-tic-tac-toe',
+  );
   await page.getByRole('link', { name: 'Check it out' }).click();
   await expect(page).toHaveURL('/seasonal-tic-tac-toe/');
   await page.getByRole('link', { name: 'Main page' }).click();

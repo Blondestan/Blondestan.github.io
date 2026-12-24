@@ -116,3 +116,12 @@ a {
   transform: translateY(2px);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--accent), #000 35%);
 }
+/* The second choice next to a main button. */
+.button.plain {
+  background: none;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.button.plain:active {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}

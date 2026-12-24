@@ -155,11 +155,16 @@
           </div>
         }
       </dl>
-      @if (playAt(project, seasons.linkParams); as address) {
-        <a class="button leave" [href]="address" (click)="visit.leaveFor(project.name)">Check it out</a>
-      } @else {
-        <a class="button leave" [routerLink]="['/project', project.name]" [queryParams]="seasons.linkParams">Check it out</a>
-      }
+      <p class="actions">
+        @if (playAt(project, seasons.linkParams); as address) {
+          <a class="button" [href]="address" (click)="visit.leaveFor(project.name)">Check it out</a>
+        } @else {
+          <a class="button" [routerLink]="['/project', project.name]" [queryParams]="seasons.linkParams">Check it out</a>
+        }
+        @if (project.repoUrl) {
+          <a class="button plain" [href]="project.repoUrl" target="_blank" rel="noopener noreferrer">See the code on GitHub</a>
+        }
+      </p>
     </article>
   }
 </app-scroll>
