@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import profile from '../content/profile.json' with { type: 'json' };
 import { PROJECT, goOutside, mockProjects, watchErrors } from './helpers';
 
 const LEAVE = { spring: 'Go outside', summer: 'Set sail', autumn: 'Go outside', winter: 'Go outside' };
@@ -27,6 +28,15 @@ test('a click outside and the Escape key both close the introduction', async ({ 
     await expect(page.getByRole('dialog')).toBeVisible();
     await close();
     await expect(page.getByRole('dialog')).toBeHidden();
+  }
+});
+
+test('every certificate on the scroll links to its proof', async ({ page }) => {
+  await page.goto('/');
+  for (const { title, url } of profile.certifications) {
+    const link = page.getByRole('link', { name: title });
+    await expect(link).toHaveAttribute('href', url);
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   }
 });
 

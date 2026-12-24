@@ -11,7 +11,10 @@
     { "title": "MSc in Computing", "org": "Faculty of Electrical Engineering and Computing", "period": "2022 to 2024" },
     { "title": "BSc in Computing", "org": "Faculty of Electrical Engineering and Computing", "period": "2019 to 2022" }
   ],
-  "certifications": ["Databricks Certified Data Engineer Professional", "Microsoft Certified: Azure Fundamentals"],
+  "certifications": [
+    { "title": "Databricks Certified Data Engineer Professional", "url": "https://credentials.databricks.com/2347a87f-cfbc-432e-9f5d-72c51d4b1bb2" },
+    { "title": "Microsoft Certified: Azure Fundamentals", "url": "https://learn.microsoft.com/api/credentials/share/en-us/DavidIvuiSpan-4266/9657F1607C738B9F?sharingId" }
+  ],
   "publications": [
     { "title": "Segmentation of Lung Cancer in CT Images using Modified U-Net Architecture", "venue": "ELMAR 2024", "url": "https://ieeexplore.ieee.org/document/10694292" },
     { "title": "Annotated Lung CT Image Database", "venue": "ELMAR 2022", "url": "https://ieeexplore.ieee.org/document/9899805" }

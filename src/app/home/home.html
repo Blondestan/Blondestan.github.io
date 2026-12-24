@@ -71,8 +71,10 @@
 
     <h2>Certificates</h2>
     <ul>
-      @for (certificate of profile.certifications; track certificate) {
-        <li>{{ certificate }}</li>
+      @for (certificate of profile.certifications; track certificate.url) {
+        <li>
+          <a [href]="certificate.url" target="_blank" rel="noopener noreferrer">{{ certificate.title }}</a>
+        </li>
       }
     </ul>
 
