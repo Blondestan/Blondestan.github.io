@@ -3,9 +3,7 @@ import { assignVariants, connectPaths, distanceToSegment, placeLandmarks, worldR
 describe('layout', () => {
   it('keeps landmarks apart from each other and from the home', () => {
     const all = [{ x: 0, z: 0 }, ...placeLandmarks(100)];
-    all.forEach((a, i) =>
-      all.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(18)),
-    );
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(18)));
   });
 
   it('does not move existing landmarks when a project is added', () => {
@@ -32,10 +30,18 @@ describe('layout', () => {
 
   it('connects every landmark towards the home', () => {
     const points = placeLandmarks(20);
-    connectPaths(points).forEach(([from, to]) =>
-      expect(Math.hypot(to.x, to.z)).toBeLessThan(Math.hypot(from.x, from.z)),
-    );
-    expect(distanceToSegment(5, 5, [{ x: 0, z: 0 }, { x: 10, z: 0 }])).toBe(5);
-    expect(distanceToSegment(3, 4, [{ x: 0, z: 0 }, { x: 0, z: 0 }])).toBe(5);
+    connectPaths(points).forEach(([from, to]) => expect(Math.hypot(to.x, to.z)).toBeLessThan(Math.hypot(from.x, from.z)));
+    expect(
+      distanceToSegment(5, 5, [
+        { x: 0, z: 0 },
+        { x: 10, z: 0 },
+      ]),
+    ).toBe(5);
+    expect(
+      distanceToSegment(3, 4, [
+        { x: 0, z: 0 },
+        { x: 0, z: 0 },
+      ]),
+    ).toBe(5);
   });
 });

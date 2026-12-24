@@ -42,7 +42,11 @@ const windmill: SceneBuilder = (stage) => {
   for (let i = 0; i < 4; i++) {
     const rz = (i * Math.PI) / 2;
     sails.box(0.14, 3.3, 0.1, '#7a5233', { rz });
-    sails.box(0.8, 2.4, 0.05, '#fffaf0', { rz, x: -Math.sin(rz) * 0.75 + Math.cos(rz) * 0.42, y: Math.cos(rz) * 0.75 + Math.sin(rz) * 0.42 });
+    sails.box(0.8, 2.4, 0.05, '#fffaf0', {
+      rz,
+      x: -Math.sin(rz) * 0.75 + Math.cos(rz) * 0.42,
+      y: Math.cos(rz) * 0.75 + Math.sin(rz) * 0.42,
+    });
   }
   stage.moving(sails, (part, time) => {
     part.position.set(0, 4.6, 1.35);
@@ -98,7 +102,11 @@ const duckPond: SceneBuilder = (stage) => {
 
 const beehives: SceneBuilder = (stage) => {
   const { body, rand } = stage;
-  const hives: [number, number, string][] = [[-2.6, -1.4, '#f5c83b'], [0, -2, '#8ec9d8'], [2.6, -1.4, '#f3a0b8']];
+  const hives: [number, number, string][] = [
+    [-2.6, -1.4, '#f5c83b'],
+    [0, -2, '#8ec9d8'],
+    [2.6, -1.4, '#f3a0b8'],
+  ];
   hives.forEach(([x, z, color]) => {
     for (const dx of [-0.5, 0.5]) body.box(0.14, 0.5, 0.9, '#7a5233', { x: x + dx, z });
     body.box(1.5, 0.75, 1.3, color, { x, y: 0.5, z });
@@ -108,7 +116,10 @@ const beehives: SceneBuilder = (stage) => {
   });
   for (let i = 0; i < 60; i++) flower(body, between(rand, -4.4, 4.4), between(rand, 0.4, 3.9), pick(rand, PETALS), between(rand, 0.4, 0.8));
   for (let i = 0; i < 7; i++) {
-    const bee = new Sculpt().ball(0.13, '#f0b429', { s: [1.4, 1, 1] }, 0).box(0.06, 0.24, 0.24, '#33261a', { y: -0.12 }).box(0.1, 0.02, 0.4, '#ffffff', { y: 0.12 });
+    const bee = new Sculpt()
+      .ball(0.13, '#f0b429', { s: [1.4, 1, 1] }, 0)
+      .box(0.06, 0.24, 0.24, '#33261a', { y: -0.12 })
+      .box(0.1, 0.02, 0.4, '#ffffff', { y: 0.12 });
     stage.moving(bee, (part, time) => {
       const t = time * (0.7 + i * 0.08) + i * 2;
       part.position.set(Math.sin(t) * 3.4, 1.5 + Math.sin(t * 2.3) * 0.5, Math.cos(t * 0.8) * 2 + 1);
@@ -152,7 +163,8 @@ export const spring: Theme = {
       return s.geometry();
     };
     const grass = new Sculpt();
-    for (let i = 0; i < 5; i++) grass.cone(0.06, 0.5, '#5c9a38', { x: between(rand, -0.25, 0.25), z: between(rand, -0.25, 0.25), rz: between(rand, -0.4, 0.4) }, 3);
+    for (let i = 0; i < 5; i++)
+      grass.cone(0.06, 0.5, '#5c9a38', { x: between(rand, -0.25, 0.25), z: between(rand, -0.25, 0.25), rz: between(rand, -0.4, 0.4) }, 3);
     return [
       { shape: tree(LEAVES), count: 90, clearance: 3.4, size: [0.8, 1.4], solid: 0.8, tall: true },
       { shape: tree(BLOSSOM), count: 45, clearance: 3.4, size: [0.8, 1.3], solid: 0.8, tall: true },

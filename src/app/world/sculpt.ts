@@ -1,6 +1,23 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, Group,
-  IcosahedronGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Quaternion, TorusGeometry, Vector3,
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  ConeGeometry,
+  CylinderGeometry,
+  Euler,
+  ExtrudeGeometry,
+  Group,
+  IcosahedronGeometry,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  Quaternion,
+  Shape,
+  TorusGeometry,
+  Vector2,
+  Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash, seeded } from './random';
@@ -52,18 +69,32 @@ export class Sculpt {
   roof(w: number, h: number, d: number, color: string, place: Place = {}): this {
     const x = w / 2;
     const z = d / 2;
-    const [a, b, c] = [[-x, 0], [x, 0], [0, h]];
+    const [a, b, c] = [
+      [-x, 0],
+      [x, 0],
+      [0, h],
+    ];
     const front = [a, b, c].map(([px, py]) => [px, py, z]);
     const back = [a, b, c].map(([px, py]) => [px, py, -z]);
     const faces = [
-      front, [back[1], back[0], back[2]],
-      [front[1], back[1], back[2]], [front[1], back[2], front[2]],
-      [back[0], front[0], front[2]], [back[0], front[2], back[2]],
-      [front[0], back[0], back[1]], [front[0], back[1], front[1]],
+      front,
+      [back[1], back[0], back[2]],
+      [front[1], back[1], back[2]],
+      [front[1], back[2], front[2]],
+      [back[0], front[0], front[2]],
+      [back[0], front[2], back[2]],
+      [front[0], back[0], back[1]],
+      [front[0], back[1], front[1]],
     ];
     const shape = new BufferGeometry();
     shape.setAttribute('position', new BufferAttribute(new Float32Array(faces.flat(2)), 3));
     return this.add(shape, color, place);
+  }
+
+  /** A flat piece cut to an outline seen from above, given as x,z corners. */
+  slab(outline: [number, number][], h: number, color: string, place: Place = {}): this {
+    const shape = new Shape(outline.map(([x, z]) => new Vector2(x, -z)));
+    return this.add(new ExtrudeGeometry(shape, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2), color, place);
   }
 
   /** A lit shape, such as a window or a lamp, that ignores shadow. */
@@ -115,9 +146,7 @@ function paint(source: BufferGeometry, color: string, place: Place, variation: n
   shape.deleteAttribute('uv');
   const { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 } = place;
   const scale = typeof s === 'number' ? new Vector3(s, s, s) : new Vector3(...s);
-  shape.applyMatrix4(
-    new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz)), scale),
-  );
+  shape.applyMatrix4(new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz)), scale));
   shape.computeVertexNormals();
 
   const count = shape.getAttribute('position').count;

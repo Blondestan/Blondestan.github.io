@@ -10,7 +10,12 @@ const WINE = ['#8f2d33', '#a84032', '#74243a'];
 function pumpkin(s: Sculpt, x: number, z: number, size: number, y = 0): void {
   for (let i = 0; i < 6; i++) {
     const a = (i * Math.PI) / 3;
-    s.ball(0.42 * size, i % 2 ? '#e2761b' : '#d2661a', { x: x + Math.cos(a) * 0.26 * size, y: y + 0.36 * size, z: z + Math.sin(a) * 0.26 * size, s: [1, 0.88, 1] });
+    s.ball(0.42 * size, i % 2 ? '#e2761b' : '#d2661a', {
+      x: x + Math.cos(a) * 0.26 * size,
+      y: y + 0.36 * size,
+      z: z + Math.sin(a) * 0.26 * size,
+      s: [1, 0.88, 1],
+    });
   }
   s.tube(0.05 * size, 0.09 * size, 0.3 * size, '#5e7234', { x, y: y + 0.66 * size, z, rz: 0.25 }, 5);
 }
@@ -102,7 +107,10 @@ const scarecrow: SceneBuilder = (stage) => {
     .tube(0.85, 0.85, 0.08, '#7a5a2a', { y: 3.05 }, 10)
     .cone(0.5, 0.75, '#8c6a33', { y: 3.1 }, 8);
   stage.moving(figure, (part, time) => (part.rotation.z = Math.sin(time * 1.3) * 0.05));
-  const crow = new Sculpt().ball(0.22, '#2a2730', { s: [1.4, 0.9, 0.9] }).ball(0.14, '#2a2730', { x: 0.26, y: 0.17 }).cone(0.06, 0.16, '#e0a030', { x: 0.36, y: 0.17, rz: -1.57 }, 4);
+  const crow = new Sculpt()
+    .ball(0.22, '#2a2730', { s: [1.4, 0.9, 0.9] })
+    .ball(0.14, '#2a2730', { x: 0.26, y: 0.17 })
+    .cone(0.06, 0.16, '#e0a030', { x: 0.36, y: 0.17, rz: -1.57 }, 4);
   stage.moving(crow, (part, time) => {
     part.position.set(1.15, 2.35 + Math.max(0, Math.sin(time * 2)) * 0.12, 0);
     part.rotation.y = Math.sin(time * 0.7) > 0 ? 0 : 2.6;
@@ -110,7 +118,15 @@ const scarecrow: SceneBuilder = (stage) => {
 };
 
 const mushrooms: SceneBuilder = ({ body, rand }) => {
-  const caps: [number, number, number][] = [[0, -1.4, 2.1], [-2.6, 0, 1.4], [2.5, -0.2, 1.6], [-1.2, 1.8, 0.9], [1.4, 2, 1.05], [-3.6, 2.2, 0.7], [3.7, 1.9, 0.75]];
+  const caps: [number, number, number][] = [
+    [0, -1.4, 2.1],
+    [-2.6, 0, 1.4],
+    [2.5, -0.2, 1.6],
+    [-1.2, 1.8, 0.9],
+    [1.4, 2, 1.05],
+    [-3.6, 2.2, 0.7],
+    [3.7, 1.9, 0.75],
+  ];
   caps.forEach(([x, z, size]) => {
     body.tube(0.26 * size, 0.38 * size, 1.1 * size, '#f3e6cc', { x, z });
     body.cone(1.05 * size, 0.85 * size, '#bf3626', { x, y: 0.95 * size, z }, 10);
@@ -121,7 +137,8 @@ const mushrooms: SceneBuilder = ({ body, rand }) => {
   });
   body.box(0.5, 0.85, 0.08, '#6b4a2e', { y: 0.05, z: -0.62 });
   body.light(0.28, 0.28, 0.06, '#ffcf6b', { x: 0.02, y: 1.25, z: -0.66 });
-  for (let i = 0; i < 40; i++) body.box(0.26, 0.04, 0.2, pick(rand, [...FIRE, ...GOLD]), { x: between(rand, -4.4, 4.4), y: 0.05, z: between(rand, -3.5, 3.8), ry: i });
+  for (let i = 0; i < 40; i++)
+    body.box(0.26, 0.04, 0.2, pick(rand, [...FIRE, ...GOLD]), { x: between(rand, -4.4, 4.4), y: 0.05, z: between(rand, -3.5, 3.8), ry: i });
 };
 
 const campfire: SceneBuilder = (stage) => {
@@ -129,8 +146,20 @@ const campfire: SceneBuilder = (stage) => {
   roundTree(body, -3, -2.4, 1.6, FIRE);
   roundTree(body, 3.2, -2.8, 1.35, GOLD);
   rocks(body, () => rand(), 14, 1.15, '#8b857c');
-  for (let i = 0; i < 4; i++) body.tube(0.1, 0.12, 1.3, '#4a3020', { x: Math.cos(i * 1.57) * 0.4, z: Math.sin(i * 1.57) * 0.4, rz: Math.cos(i * 1.57) * 0.6, rx: -Math.sin(i * 1.57) * 0.6 }, 6);
-  for (const [x, z, ry] of [[-2.3, 1.3, 0.9], [2.3, 1.3, -0.9], [0, 2.7, 0]]) {
+  for (let i = 0; i < 4; i++)
+    body.tube(
+      0.1,
+      0.12,
+      1.3,
+      '#4a3020',
+      { x: Math.cos(i * 1.57) * 0.4, z: Math.sin(i * 1.57) * 0.4, rz: Math.cos(i * 1.57) * 0.6, rx: -Math.sin(i * 1.57) * 0.6 },
+      6,
+    );
+  for (const [x, z, ry] of [
+    [-2.3, 1.3, 0.9],
+    [2.3, 1.3, -0.9],
+    [0, 2.7, 0],
+  ]) {
     body.tube(0.34, 0.34, 2, '#74502f', { x: x + Math.cos(ry), y: 0.32, z: z - Math.sin(ry), rz: Math.PI / 2, ry }, 8);
   }
   body.cone(1.5, 2.1, '#d9c08c', { x: -0.1, z: -2.9 }, 4);
@@ -159,13 +188,27 @@ export const autumn: Theme = {
       return s.geometry();
     };
     const litter = new Sculpt();
-    for (let i = 0; i < 9; i++) litter.box(0.24, 0.03, 0.18, pick(rand, [...FIRE, ...GOLD, ...WINE]), { x: between(rand, -0.9, 0.9), y: 0.03, z: between(rand, -0.9, 0.9), ry: i });
+    for (let i = 0; i < 9; i++)
+      litter.box(0.24, 0.03, 0.18, pick(rand, [...FIRE, ...GOLD, ...WINE]), {
+        x: between(rand, -0.9, 0.9),
+        y: 0.03,
+        z: between(rand, -0.9, 0.9),
+        ry: i,
+      });
     const tuft = new Sculpt();
-    for (let i = 0; i < 6; i++) tuft.cone(0.06, 0.65, '#c9a24a', { x: between(rand, -0.25, 0.25), z: between(rand, -0.25, 0.25), rz: between(rand, -0.45, 0.45) }, 3);
+    for (let i = 0; i < 6; i++)
+      tuft.cone(0.06, 0.65, '#c9a24a', { x: between(rand, -0.25, 0.25), z: between(rand, -0.25, 0.25), rz: between(rand, -0.45, 0.45) }, 3);
     const gourd = new Sculpt();
     pumpkin(gourd, 0, 0, 1);
     return [
-      ...[FIRE, GOLD, WINE].map((c) => ({ shape: tree(c), count: 48, clearance: 3.4, size: [0.8, 1.5] as [number, number], solid: 0.8, tall: true })),
+      ...[FIRE, GOLD, WINE].map((c) => ({
+        shape: tree(c),
+        count: 48,
+        clearance: 3.4,
+        size: [0.8, 1.5] as [number, number],
+        solid: 0.8,
+        tall: true,
+      })),
       { shape: litter.geometry(), count: 330, clearance: 0, size: [0.8, 1.4], solid: 0, tall: false },
       { shape: tuft.geometry(), count: 420, clearance: 1.6, size: [0.8, 1.5], solid: 0, tall: false },
       { shape: gourd.geometry(), count: 26, clearance: 2.2, size: [0.6, 1.1], solid: 0.8, tall: false },

@@ -18,7 +18,12 @@ function candyCane(s: Sculpt, x: number, z: number, size: number): void {
   for (let i = 0; i < 6; i++) s.tube(0.12 * size, 0.12 * size, 0.3 * size, i % 2 ? '#fffaf5' : '#d8323f', { x, y: i * 0.3 * size, z });
   for (let i = 0; i < 5; i++) {
     const a = (i * Math.PI) / 4;
-    s.ball(0.15 * size, i % 2 ? '#d8323f' : '#fffaf5', { x: x + (0.32 - Math.cos(a) * 0.32) * size, y: (1.8 + Math.sin(a) * 0.36) * size, z }, 0);
+    s.ball(
+      0.15 * size,
+      i % 2 ? '#d8323f' : '#fffaf5',
+      { x: x + (0.32 - Math.cos(a) * 0.32) * size, y: (1.8 + Math.sin(a) * 0.36) * size, z },
+      0,
+    );
   }
 }
 
@@ -116,11 +121,20 @@ const santasHome: SceneBuilder = (stage) => {
   // Reindeer
   for (const x of [-3.6, -2.2]) {
     body.box(1, 0.55, 0.45, '#8a5d3b', { x, y: 0.75, z: 2.6 });
-    for (const [dx, dz] of [[-0.4, -0.15], [0.4, -0.15], [-0.4, 0.15], [0.4, 0.15]]) body.box(0.1, 0.8, 0.1, '#6d472c', { x: x + dx, z: 2.6 + dz });
+    for (const [dx, dz] of [
+      [-0.4, -0.15],
+      [0.4, -0.15],
+      [-0.4, 0.15],
+      [0.4, 0.15],
+    ])
+      body.box(0.1, 0.8, 0.1, '#6d472c', { x: x + dx, z: 2.6 + dz });
     body.box(0.22, 0.7, 0.24, '#8a5d3b', { x: x + 0.52, y: 1.1, z: 2.6, rz: -0.35 });
     body.box(0.55, 0.3, 0.3, '#8a5d3b', { x: x + 0.86, y: 1.65, z: 2.6 });
     body.ball(0.09, x < -3 ? '#26282e' : '#ff3b30', { x: x + 1.15, y: 1.8, z: 2.6 }, 0);
-    for (const dz of [-0.14, 0.14]) body.box(0.07, 0.7, 0.07, '#d9bf95', { x: x + 0.7, y: 1.9, z: 2.6 + dz, rz: 0.3, rx: dz * 2.5 }).box(0.36, 0.06, 0.06, '#d9bf95', { x: x + 0.62, y: 2.25, z: 2.6 + dz * 1.8 });
+    for (const dz of [-0.14, 0.14])
+      body
+        .box(0.07, 0.7, 0.07, '#d9bf95', { x: x + 0.7, y: 1.9, z: 2.6 + dz, rz: 0.3, rx: dz * 2.5 })
+        .box(0.36, 0.06, 0.06, '#d9bf95', { x: x + 0.62, y: 2.25, z: 2.6 + dz * 1.8 });
   }
   candyCane(body, -1.9, 1.2, 0.8);
   candyCane(body, 0.4, 1.2, 0.8);
@@ -128,11 +142,21 @@ const santasHome: SceneBuilder = (stage) => {
 
 const peaks: SceneBuilder = (stage) => {
   const { body } = stage;
-  for (const [x, z, r, h] of [[0, -1.6, 3.6, 7], [-3, -0.4, 2.3, 4.2], [2.9, -0.6, 2.5, 4.9]]) {
+  for (const [x, z, r, h] of [
+    [0, -1.6, 3.6, 7],
+    [-3, -0.4, 2.3, 4.2],
+    [2.9, -0.6, 2.5, 4.9],
+  ]) {
     body.cone(r, h, '#75879a', { x, z, ry: x }, 7);
     body.cone(r * 0.62, h * 0.61, SNOW, { x, y: h * 0.405, z, ry: x }, 7);
   }
-  for (const [x, z] of [[-2.6, 2.6], [-1.2, 3], [3.4, 2.4], [2.2, 3.2]]) pine(body, x, z, 0.8, GREEN, SNOW);
+  for (const [x, z] of [
+    [-2.6, 2.6],
+    [-1.2, 3],
+    [3.4, 2.4],
+    [2.2, 3.2],
+  ])
+    pine(body, x, z, 0.8, GREEN, SNOW);
   body.box(0.08, 1.4, 0.08, '#5b3d28', { x: 0.2, y: 6.6, z: -1.6 });
   stage.moving(new Sculpt().box(0.9, 0.5, 0.05, '#d8323f', { x: 0.45 }), (cloth, time) => {
     cloth.position.set(0.24, 7.45, -1.6);
@@ -144,12 +168,21 @@ const frozenPond: SceneBuilder = (stage) => {
   const { body, rand } = stage;
   body.tube(4.4, 4.6, 0.22, SNOW, {}, 18);
   body.tube(3.8, 3.8, 0.26, '#a9d8ee', {}, 18);
-  for (let i = 0; i < 7; i++) body.box(between(rand, 0.8, 2), 0.02, 0.05, '#e6f6ff', { x: between(rand, -2.2, 2.2), y: 0.265, z: between(rand, -2, 2), ry: rand() * 3 });
+  for (let i = 0; i < 7; i++)
+    body.box(between(rand, 0.8, 2), 0.02, 0.05, '#e6f6ff', {
+      x: between(rand, -2.2, 2.2),
+      y: 0.265,
+      z: between(rand, -2, 2),
+      ry: rand() * 3,
+    });
   for (let i = 0; i < 3; i++) {
     const penguin = new Sculpt()
-      .ball(0.5, '#2c3440', { y: 0.65, s: [0.85, 1.25, 0.8] }).ball(0.42, '#fffaf5', { y: 0.6, z: 0.14, s: [0.75, 1.15, 0.8] })
-      .ball(0.33, '#2c3440', { y: 1.35 }).cone(0.09, 0.28, '#f08030', { y: 1.33, z: 0.28, rx: 1.57 }, 5)
-      .box(0.6, 0.08, 0.42, '#f08030', { z: 0.1 }).ring(0.27, 0.09, ['#d8323f', '#4c9a62', '#e8b93c'][i], { y: 1.08, rx: 1.57 });
+      .ball(0.5, '#2c3440', { y: 0.65, s: [0.85, 1.25, 0.8] })
+      .ball(0.42, '#fffaf5', { y: 0.6, z: 0.14, s: [0.75, 1.15, 0.8] })
+      .ball(0.33, '#2c3440', { y: 1.35 })
+      .cone(0.09, 0.28, '#f08030', { y: 1.33, z: 0.28, rx: 1.57 }, 5)
+      .box(0.6, 0.08, 0.42, '#f08030', { z: 0.1 })
+      .ring(0.27, 0.09, ['#d8323f', '#4c9a62', '#e8b93c'][i], { y: 1.08, rx: 1.57 });
     stage.moving(penguin, (part, time) => {
       const a = time * 0.5 + i * 2.1;
       part.position.set(Math.cos(a) * 2.3, 0.26, Math.sin(a) * 2);
@@ -170,7 +203,13 @@ const igloo: SceneBuilder = (stage) => {
     for (let i = 0; i < 11 - row * 2; i++) {
       const a = (i * Math.PI * 2) / (11 - row * 2) + row * 0.4;
       const r = 2.9 * Math.cos(lift - 0.16);
-      body.box(0.07, 0.8, 0.07, '#b9cee2', { x: Math.cos(a) * r, y: 2.9 * Math.sin(lift - 0.33), z: Math.sin(a) * r - 0.8, ry: -a, rz: lift - 0.16 });
+      body.box(0.07, 0.8, 0.07, '#b9cee2', {
+        x: Math.cos(a) * r,
+        y: 2.9 * Math.sin(lift - 0.33),
+        z: Math.sin(a) * r - 0.8,
+        ry: -a,
+        rz: lift - 0.16,
+      });
     }
   }
   body.tube(1.15, 1.15, 1.7, SNOW, { y: 0.35, z: 1.4, rx: Math.PI / 2 }, 10);

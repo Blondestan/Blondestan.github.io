@@ -54,10 +54,7 @@ export class Terrain {
   }
 
   private landHeight(x: number, z: number): number {
-    const flat = Math.min(
-      MathUtils.smoothstep(this.distanceToPlace(x, z), 6, 13),
-      MathUtils.smoothstep(this.distanceToPath(x, z), 1.5, 6),
-    );
+    const flat = Math.min(MathUtils.smoothstep(this.distanceToPlace(x, z), 6, 13), MathUtils.smoothstep(this.distanceToPath(x, z), 1.5, 6));
     const beyond = Math.max(0, Math.hypot(x, z) - this.radius - 2) / 26;
     const ridge = Math.min(1, beyond) ** 1.3 * this.theme.rim * (1 + noise(x * 1.9, z * 1.9) * 0.7);
     return noise(x, z) * this.theme.hills * flat + ridge;

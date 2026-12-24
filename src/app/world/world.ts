@@ -1,7 +1,27 @@
 import {
-  BufferGeometry, Color, DirectionalLight, Fog, HemisphereLight, InstancedMesh, Material, Matrix4, Mesh, MeshBasicMaterial,
-  MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, Quaternion, Raycaster, Scene,
-  SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
+  BufferGeometry,
+  Color,
+  DirectionalLight,
+  Fog,
+  HemisphereLight,
+  InstancedMesh,
+  Material,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  Object3D,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Plane,
+  PlaneGeometry,
+  Quaternion,
+  Raycaster,
+  Scene,
+  SRGBColorSpace,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
 } from 'three';
 import type { Season } from '../season/season';
 import { Point, assignVariants, placeLandmarks, worldRadius } from './layout';
@@ -41,8 +61,14 @@ export interface WorldOptions {
 }
 
 const KEYS: Record<string, [number, number]> = {
-  ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1],
-  ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
+  ArrowUp: [0, -1],
+  KeyW: [0, -1],
+  ArrowDown: [0, 1],
+  KeyS: [0, 1],
+  ArrowLeft: [-1, 0],
+  KeyA: [-1, 0],
+  ArrowRight: [1, 0],
+  KeyD: [1, 0],
 };
 const CAMERA_ANGLE = 0.86;
 const TAP_DISTANCE = 8;
@@ -246,35 +272,48 @@ export class World {
       return new Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
     };
     canvas.addEventListener('pointermove', (event) => (this.pointer = locate(event)), options);
-    canvas.addEventListener('pointerdown', (event) => {
-      this.pointer = locate(event);
-      this.pressedAt = new Vector2(event.clientX, event.clientY);
-    }, options);
-    canvas.addEventListener('pointerup', (event) => {
-      const tapped = this.pressedAt && this.pressedAt.distanceTo(new Vector2(event.clientX, event.clientY)) < TAP_DISTANCE;
-      this.pressedAt = null;
-      const point = this.groundUnder(locate(event));
-      const index = point && this.obstacles.slice(0, this.places.length + 1).findIndex((o) => Math.hypot(o.x - point.x, o.z - point.z) < o.radius);
-      // A finger leaves the screen, so the traveller finishes the walk to where it was.
-      if (event.pointerType !== 'mouse') {
-        this.goal = point;
-        this.pointer = null;
-      }
-      if (tapped && !this.paused && index !== null && index >= 0) this.options.events.open(index - 1);
-    }, options);
+    canvas.addEventListener(
+      'pointerdown',
+      (event) => {
+        this.pointer = locate(event);
+        this.pressedAt = new Vector2(event.clientX, event.clientY);
+      },
+      options,
+    );
+    canvas.addEventListener(
+      'pointerup',
+      (event) => {
+        const tapped = this.pressedAt && this.pressedAt.distanceTo(new Vector2(event.clientX, event.clientY)) < TAP_DISTANCE;
+        this.pressedAt = null;
+        const point = this.groundUnder(locate(event));
+        const index =
+          point && this.obstacles.slice(0, this.places.length + 1).findIndex((o) => Math.hypot(o.x - point.x, o.z - point.z) < o.radius);
+        // A finger leaves the screen, so the traveller finishes the walk to where it was.
+        if (event.pointerType !== 'mouse') {
+          this.goal = point;
+          this.pointer = null;
+        }
+        if (tapped && !this.paused && index !== null && index >= 0) this.options.events.open(index - 1);
+      },
+      options,
+    );
     const forget = () => {
       this.pointer = null;
       this.pressedAt = null;
     };
     canvas.addEventListener('pointerleave', forget, options);
     canvas.addEventListener('pointercancel', forget, options);
-    window.addEventListener('keydown', (event) => {
-      if (this.paused || !(event.code in KEYS) || event.ctrlKey || event.metaKey || event.altKey) return;
-      this.keys.add(event.code);
-      this.pointer = null;
-      this.goal = null;
-      event.preventDefault();
-    }, options);
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        if (this.paused || !(event.code in KEYS) || event.ctrlKey || event.metaKey || event.altKey) return;
+        this.keys.add(event.code);
+        this.pointer = null;
+        this.goal = null;
+        event.preventDefault();
+      },
+      options,
+    );
     window.addEventListener('keyup', (event) => this.keys.delete(event.code), options);
     window.addEventListener('blur', () => this.keys.clear(), options);
   }
@@ -364,11 +403,14 @@ export class World {
         if (!this.isFree(spot, item.clearance, item.tall)) continue;
         if (radius && taken.some((o) => Math.hypot(o.x - spot.x, o.z - spot.z) < o.radius + radius + 0.8)) continue;
         const y = this.theme.water ? -0.1 : this.terrain.heightAt(spot.x, spot.z) - 0.05;
-        mesh.setMatrixAt(placed++, new Matrix4().compose(
-          new Vector3(spot.x, y, spot.z),
-          new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), rand() * Math.PI * 2),
-          new Vector3(size, size, size),
-        ));
+        mesh.setMatrixAt(
+          placed++,
+          new Matrix4().compose(
+            new Vector3(spot.x, y, spot.z),
+            new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), rand() * Math.PI * 2),
+            new Vector3(size, size, size),
+          ),
+        );
         if (radius) taken.push({ ...spot, radius: radius + 0.4 });
       }
       mesh.count = placed;

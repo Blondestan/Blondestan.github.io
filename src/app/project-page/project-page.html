@@ -8,14 +8,36 @@
         <iframe [src]="address" [title]="title(project.name)" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
       }
       <dl>
-        @if (project.language) { <div><dt>Written in</dt><dd>{{ project.language }}</dd></div> }
-        @if (project.topics.length) { <div><dt>Topics</dt><dd>{{ project.topics.join(', ') }}</dd></div> }
-        @if (project.stars) { <div><dt>Stars</dt><dd>{{ project.stars }}</dd></div> }
-        @if (project.updated) { <div><dt>Last change</dt><dd>{{ project.updated }}</dd></div> }
+        @if (project.language) {
+          <div>
+            <dt>Written in</dt>
+            <dd>{{ project.language }}</dd>
+          </div>
+        }
+        @if (project.topics.length) {
+          <div>
+            <dt>Topics</dt>
+            <dd>{{ project.topics.join(', ') }}</dd>
+          </div>
+        }
+        @if (project.stars) {
+          <div>
+            <dt>Stars</dt>
+            <dd>{{ project.stars }}</dd>
+          </div>
+        }
+        @if (project.updated) {
+          <div>
+            <dt>Last change</dt>
+            <dd>{{ project.updated }}</dd>
+          </div>
+        }
       </dl>
       <p class="links">
         <a class="button" [href]="project.repoUrl" target="_blank" rel="noopener noreferrer">See the code on GitHub</a>
-        @if (project.siteUrl) { <a [href]="project.siteUrl" target="_blank" rel="noopener noreferrer">Open its website</a> }
+        @if (project.siteUrl) {
+          <a [href]="project.siteUrl" target="_blank" rel="noopener noreferrer">Open its website</a>
+        }
       </p>
     } @else if (store.state() === 'loading') {
       <p>Loading the project…</p>

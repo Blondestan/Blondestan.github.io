@@ -6,7 +6,11 @@ import { Sculpt } from './sculpt';
 export function roundTree(s: Sculpt, x: number, z: number, size: number, leaves: string[], trunk = '#6d4a2f'): void {
   s.tube(0.14 * size, 0.24 * size, 1.6 * size, trunk, { x, z }, 6);
   const crown: [number, number, number, number][] = [
-    [0, 2.5, 0, 1.15], [0.75, 2.1, 0.25, 0.8], [-0.7, 2.2, -0.2, 0.85], [0.1, 2.1, 0.75, 0.75], [0, 3.2, -0.2, 0.75],
+    [0, 2.5, 0, 1.15],
+    [0.75, 2.1, 0.25, 0.8],
+    [-0.7, 2.2, -0.2, 0.85],
+    [0.1, 2.1, 0.75, 0.75],
+    [0, 3.2, -0.2, 0.75],
   ];
   crown.forEach(([dx, y, dz, r], i) =>
     s.ball(r * size, leaves[i % leaves.length], { x: x + dx * size, y: y * size, z: z + dz * size, ry: i }, 1, 0.28),

@@ -1,5 +1,10 @@
 <main>
-  <canvas #view class="view" role="img" aria-label="A small 3D world with a landmark for each project. Use the arrow keys to move, or open the list of projects."></canvas>
+  <canvas
+    #view
+    class="view"
+    role="img"
+    aria-label="A small 3D world with a landmark for each project. Use the arrow keys to move, or open the list of projects."
+  ></canvas>
 
   @if (worldState() === 'ready') {
     <div class="signs" [class.away]="scroll()">
@@ -66,7 +71,10 @@
     <h2>Publications</h2>
     <ul>
       @for (paper of profile.publications; track paper.url) {
-        <li><a [href]="paper.url" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a>, {{ paper.venue }}</li>
+        <li>
+          <a [href]="paper.url" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a
+          >, {{ paper.venue }}
+        </li>
       }
     </ul>
 
@@ -86,8 +94,12 @@
   <article class="sheet">
     <h1>All projects</h1>
     @switch (store.state()) {
-      @case ('loading') { <p>Loading the projects…</p> }
-      @case ('failed') { <p>The list of projects did not load. Refresh the page to try again.</p> }
+      @case ('loading') {
+        <p>Loading the projects…</p>
+      }
+      @case ('failed') {
+        <p>The list of projects did not load. Refresh the page to try again.</p>
+      }
       @default {
         <ul class="list">
           @for (project of store.projects(); track project.name; let i = $index) {
@@ -112,9 +124,24 @@
       <h1>{{ title(project.name) }}</h1>
       <p class="intro">{{ summary(project) }}</p>
       <dl>
-        @if (project.language) { <div><dt>Written in</dt><dd>{{ project.language }}</dd></div> }
-        @if (project.topics.length) { <div><dt>Topics</dt><dd>{{ project.topics.join(', ') }}</dd></div> }
-        @if (project.updated) { <div><dt>Last change</dt><dd>{{ project.updated }}</dd></div> }
+        @if (project.language) {
+          <div>
+            <dt>Written in</dt>
+            <dd>{{ project.language }}</dd>
+          </div>
+        }
+        @if (project.topics.length) {
+          <div>
+            <dt>Topics</dt>
+            <dd>{{ project.topics.join(', ') }}</dd>
+          </div>
+        }
+        @if (project.updated) {
+          <div>
+            <dt>Last change</dt>
+            <dd>{{ project.updated }}</dd>
+          </div>
+        }
       </dl>
       <a class="button leave" [routerLink]="['/project', project.name]" [queryParams]="seasons.linkParams">Check it out</a>
     </article>

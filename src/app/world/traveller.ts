@@ -63,9 +63,22 @@ function dave(scarf?: string): Figure {
   }
   head.box(0.1, 0.04, 0.04, '#1d1f26', { y: 0.48, z: 0.55 });
   const curls: [number, number, number, number][] = [
-    [0, 0.88, -0.05, 0.36], [-0.3, 0.84, 0.12, 0.25], [0.3, 0.84, 0.12, 0.25], [0, 0.93, 0.28, 0.25], [-0.22, 0.88, 0.36, 0.17],
-    [0.22, 0.86, 0.37, 0.18], [-0.45, 0.66, 0, 0.21], [0.45, 0.66, 0, 0.21], [-0.38, 0.62, -0.26, 0.26], [0.38, 0.62, -0.26, 0.26],
-    [0, 0.68, -0.38, 0.32], [-0.2, 0.42, -0.4, 0.24], [0.2, 0.42, -0.4, 0.24], [-0.2, 1.06, 0.06, 0.2], [0.18, 1.08, 0.02, 0.21], [0.02, 0.82, 0.45, 0.13],
+    [0, 0.88, -0.05, 0.36],
+    [-0.3, 0.84, 0.12, 0.25],
+    [0.3, 0.84, 0.12, 0.25],
+    [0, 0.93, 0.28, 0.25],
+    [-0.22, 0.88, 0.36, 0.17],
+    [0.22, 0.86, 0.37, 0.18],
+    [-0.45, 0.66, 0, 0.21],
+    [0.45, 0.66, 0, 0.21],
+    [-0.38, 0.62, -0.26, 0.26],
+    [0.38, 0.62, -0.26, 0.26],
+    [0, 0.68, -0.38, 0.32],
+    [-0.2, 0.42, -0.4, 0.24],
+    [0.2, 0.42, -0.4, 0.24],
+    [-0.2, 1.06, 0.06, 0.2],
+    [0.18, 1.08, 0.02, 0.21],
+    [0.02, 0.82, 0.45, 0.13],
   ];
   curls.forEach(([x, y, z, r], i) => head.ball(r, i % 3 ? HAIR : '#523a2c', { x, y, z, ry: i }, 1, 0.3));
 
@@ -104,8 +117,22 @@ function walker(): Traveller {
 
 function skier(): Traveller {
   const { root, head, arms, legs } = dave('#c9303a');
-  legs.forEach((leg) => leg.add(new Sculpt().box(0.24, 0.07, 2.5, '#d8323f', { y: -0.85, z: 0.1 }).box(0.24, 0.07, 0.4, '#e8b93c', { y: -0.83, z: 1.4, rx: -0.4 }).build()));
-  arms.forEach((arm) => arm.add(new Sculpt().tube(0.03, 0.03, 1.5, '#39434f', { y: -1.5, z: -0.12, rx: 0.12 }, 5).ring(0.13, 0.03, '#e8b93c', { y: -1.36, z: -0.12, rx: 1.57 }, 8).build()));
+  legs.forEach((leg) =>
+    leg.add(
+      new Sculpt()
+        .box(0.24, 0.07, 2.5, '#d8323f', { y: -0.85, z: 0.1 })
+        .box(0.24, 0.07, 0.4, '#e8b93c', { y: -0.83, z: 1.4, rx: -0.4 })
+        .build(),
+    ),
+  );
+  arms.forEach((arm) =>
+    arm.add(
+      new Sculpt()
+        .tube(0.03, 0.03, 1.5, '#39434f', { y: -1.5, z: -0.12, rx: 0.12 }, 5)
+        .ring(0.13, 0.03, '#e8b93c', { y: -1.36, z: -0.12, rx: 1.57 }, 8)
+        .build(),
+    ),
+  );
   const tilt = new Group();
   tilt.add(root);
   tilt.scale.setScalar(1.5);
@@ -131,14 +158,26 @@ function boat(): Traveller {
   root.position.set(0, 0.5, 0.95);
   root.scale.setScalar(1.2);
   const hull = new Sculpt();
-  const widths = [1.3, 1.75, 1.95, 1.85, 1.5, 0.95, 0.4];
-  widths.forEach((w, i) => {
-    const z = -2.3 + i * 0.75;
-    const lift = Math.max(0, i - 3) * 0.09;
-    hull.box(w, 0.75, 0.78, '#7c4a2a', { y: -0.3 + lift, z });
-    hull.box(w + 0.16, 0.2, 0.78, i % 2 ? '#c2382e' : '#b2322a', { y: 0.4 + lift, z });
-    hull.box(w * 0.75, 0.06, 0.78, '#c79257', { y: 0.46 + lift, z });
-  });
+  const side: [number, number][] = [
+    [0.75, -2.5],
+    [1.05, -1.6],
+    [1.12, -0.4],
+    [1.02, 0.8],
+    [0.7, 1.8],
+    [0, 2.9],
+  ];
+  const outline = [
+    ...side,
+    ...side
+      .slice(0, -1)
+      .reverse()
+      .map(([x, z]): [number, number] => [-x, z]),
+  ];
+  hull.slab(outline, 0.55, '#6b3f24', { y: -0.35, s: [0.8, 1, 0.9] });
+  hull.slab(outline, 0.35, '#7c4a2a', { y: 0.1, s: [0.92, 1, 0.96] });
+  hull.slab(outline, 0.2, '#c2382e', { y: 0.36 });
+  hull.slab(outline, 0.06, '#cf9a5f', { y: 0.53, s: [0.84, 1, 0.88] });
+  for (const x of [-0.5, 0, 0.5]) hull.box(0.03, 0.02, 3, '#96653a', { x, y: 0.585, z: -0.5 });
   hull.tube(0.08, 0.11, 4.6, '#6b452b', { y: 0.4, z: -0.6 });
   hull.box(2.7, 0.11, 0.11, '#6b452b', { y: 4.2, z: -0.5 });
   hull.box(2.4, 0.09, 0.09, '#6b452b', { y: 1.75, z: -0.42 });
@@ -147,7 +186,12 @@ function boat(): Traveller {
   for (let i = 0; i < 5; i++) {
     const x = -0.96 + i * 0.48;
     for (let j = 0; j < 3; j++) {
-      sail.box(0.48, 0.84, 0.05, i % 2 ? '#c2382e' : '#fbf2dc', { x, y: j * 0.8, z: Math.cos(x) * [0.28, 0.42, 0.28][j], rx: (1 - j) * 0.22 });
+      sail.box(0.48, 0.84, 0.05, i % 2 ? '#c2382e' : '#fbf2dc', {
+        x,
+        y: j * 0.8,
+        z: Math.cos(x) * [0.28, 0.42, 0.28][j],
+        rx: (1 - j) * 0.22,
+      });
     }
   }
   const cloth = sail.build();
@@ -166,7 +210,11 @@ function boat(): Traveller {
     agility: 2.6,
     animate(time, pace, turn) {
       deck.position.y = 0.18 + Math.sin(time * 1.7) * 0.11;
-      deck.rotation.set(Math.sin(time * 1.3) * 0.035 - 0.05 * pace, 0, Math.sin(time * 1.1) * 0.04 + Math.max(-0.2, Math.min(0.2, turn * 0.12)));
+      deck.rotation.set(
+        Math.sin(time * 1.3) * 0.035 - 0.05 * pace,
+        0,
+        Math.sin(time * 1.1) * 0.04 + Math.max(-0.2, Math.min(0.2, turn * 0.12)),
+      );
       cloth.scale.z = 0.7 + pace * 0.7;
       pennant.rotation.y = Math.sin(time * 5) * 0.3;
       arms[0].rotation.set(-0.7, 0, -0.25);

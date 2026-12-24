@@ -1,14 +1,35 @@
 import { Project, playAddress, projectSummary, projectTitle } from './project';
 
 const project = (fields: Partial<Project>): Project => ({
-  name: 'game', description: '', language: '', topics: [], stars: 0, fork: false,
-  updated: '', repoUrl: '', siteUrl: '', playUrl: '', ...fields,
+  name: 'game',
+  description: '',
+  language: '',
+  topics: [],
+  stars: 0,
+  fork: false,
+  updated: '',
+  repoUrl: '',
+  siteUrl: '',
+  playUrl: '',
+  ...fields,
 });
 
 describe('project', () => {
   it('frames only a folder on this site', () => {
     expect(playAddress(project({ playUrl: '/game/' }), 'winter')).toBe('/game/?season=winter');
-    for (const playUrl of ['', '/', '//evil.com/', 'https://evil.com/', '/../', '/./', '/a/b/', 'javascript:alert(1)', '/a/?x=', '/\\evil/', '/a/\n']) {
+    for (const playUrl of [
+      '',
+      '/',
+      '//evil.com/',
+      'https://evil.com/',
+      '/../',
+      '/./',
+      '/a/b/',
+      'javascript:alert(1)',
+      '/a/?x=',
+      '/\\evil/',
+      '/a/\n',
+    ]) {
       expect(playAddress(project({ playUrl }), 'winter')).toBeNull();
     }
   });

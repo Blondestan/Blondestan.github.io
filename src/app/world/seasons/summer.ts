@@ -17,10 +17,23 @@ function palm(s: Sculpt, x: number, z: number, size: number, lean = 0.2): void {
   for (let i = 0; i < 7; i++) {
     const ry = (i * Math.PI * 2) / 7;
     const [cx, cz] = [Math.cos(ry), -Math.sin(ry)];
-    s.box(1.3 * size, 0.07 * size, 0.5 * size, PALM[i % 3], { x: px + cx * 0.6 * size, y: py + 0.12 * size, z: z + cz * 0.6 * size, ry, rz: 0.1 });
-    s.box(1.2 * size, 0.06 * size, 0.36 * size, PALM[(i + 1) % 3], { x: px + cx * 1.65 * size, y: py - 0.22 * size, z: z + cz * 1.65 * size, ry, rz: -0.65 });
+    s.box(1.3 * size, 0.07 * size, 0.5 * size, PALM[i % 3], {
+      x: px + cx * 0.6 * size,
+      y: py + 0.12 * size,
+      z: z + cz * 0.6 * size,
+      ry,
+      rz: 0.1,
+    });
+    s.box(1.2 * size, 0.06 * size, 0.36 * size, PALM[(i + 1) % 3], {
+      x: px + cx * 1.65 * size,
+      y: py - 0.22 * size,
+      z: z + cz * 1.65 * size,
+      ry,
+      rz: -0.65,
+    });
   }
-  for (let i = 0; i < 3; i++) s.ball(0.17 * size, '#6b4526', { x: px + Math.cos(i * 2) * 0.2 * size, y: py - 0.12 * size, z: z + Math.sin(i * 2) * 0.2 * size }, 0);
+  for (let i = 0; i < 3; i++)
+    s.ball(0.17 * size, '#6b4526', { x: px + Math.cos(i * 2) * 0.2 * size, y: py - 0.12 * size, z: z + Math.sin(i * 2) * 0.2 * size }, 0);
 }
 
 function barrel(s: Sculpt, x: number, z: number, y = 0): void {
@@ -30,7 +43,11 @@ function barrel(s: Sculpt, x: number, z: number, y = 0): void {
 
 function flag(stage: Parameters<SceneBuilder>[0], x: number, y: number, z: number, color: string, mark?: string): void {
   const cloth = new Sculpt().box(1.3, 0.85, 0.05, color, { x: 0.65 });
-  if (mark) cloth.ball(0.2, mark, { x: 0.62, y: 0.5, s: [1, 1, 0.4] }).box(0.62, 0.08, 0.1, mark, { x: 0.62, y: 0.16, rz: 0.3 }).box(0.62, 0.08, 0.1, mark, { x: 0.62, y: 0.16, rz: -0.3 });
+  if (mark)
+    cloth
+      .ball(0.2, mark, { x: 0.62, y: 0.5, s: [1, 1, 0.4] })
+      .box(0.62, 0.08, 0.1, mark, { x: 0.62, y: 0.16, rz: 0.3 })
+      .box(0.62, 0.08, 0.1, mark, { x: 0.62, y: 0.16, rz: -0.3 });
   stage.moving(cloth, (part, time) => {
     part.position.set(x, y, z);
     part.rotation.y = Math.sin(time * 2.2) * 0.25;
@@ -39,7 +56,13 @@ function flag(stage: Parameters<SceneBuilder>[0], x: number, y: number, z: numbe
 
 const home: SceneBuilder = (stage) => {
   const { body } = stage;
-  for (const [x, z] of [[-2.4, -1.7], [2.4, -1.7], [-2.4, 1.5], [2.4, 1.5]]) body.tube(0.16, 0.18, 1, WOOD, { x, z });
+  for (const [x, z] of [
+    [-2.4, -1.7],
+    [2.4, -1.7],
+    [-2.4, 1.5],
+    [2.4, 1.5],
+  ])
+    body.tube(0.16, 0.18, 1, WOOD, { x, z });
   body.box(5.8, 0.25, 4.6, '#b98350', { y: 0.95 });
   body.box(4.6, 2.2, 3, '#e8cf9c', { y: 1.2, z: -0.5 });
   body.roof(6.2, 2.1, 4.6, '#c79a4e', { y: 3.3, z: -0.4 });
@@ -66,7 +89,15 @@ const treasure: SceneBuilder = ({ body, rand }) => {
   body.box(2.1, 1, 1.3, '#8a4f28', { x: 0.6, z: 1 });
   body.tube(0.66, 0.66, 2.1, '#9a5b30', { x: 1.65, y: 1.55, z: 0.35, rz: Math.PI / 2 }, 10);
   for (const x of [-0.2, 0.6, 1.4]) body.box(0.16, 1.04, 1.36, '#e0b23c', { x, z: 1 });
-  for (let i = 0; i < 26; i++) body.tube(0.15, 0.15, 0.07, '#ffd34d', { x: between(rand, -0.6, 2), y: i < 16 ? 1.02 : 0.03, z: i < 16 ? between(rand, 0.6, 1.4) : between(rand, 1.9, 2.7), ry: i }, 7);
+  for (let i = 0; i < 26; i++)
+    body.tube(
+      0.15,
+      0.15,
+      0.07,
+      '#ffd34d',
+      { x: between(rand, -0.6, 2), y: i < 16 ? 1.02 : 0.03, z: i < 16 ? between(rand, 0.6, 1.4) : between(rand, 1.9, 2.7), ry: i },
+      7,
+    );
   for (const c of ['#d8323f', '#38b0a0', '#7a55c7']) body.ball(0.17, c, { x: between(rand, 0, 1.4), y: 1.15, z: 1 }, 0);
   for (const ry of [0.78, -0.78]) body.box(0.4, 0.07, 2.3, '#c2382e', { x: -1.6, y: 0.03, z: 2.9, ry });
 };
@@ -92,11 +123,23 @@ const volcano: SceneBuilder = (stage) => {
   body.tube(1.3, 4.4, 4.6, '#6d5546', { z: -0.6 }, 10);
   body.tube(1.05, 1.05, 0.12, '#ff6a2a', { y: 4.56, z: -0.6 }, 10);
   body.bulb(0.85, '#ff8c35', { y: 4.45, z: -0.6, s: [1, 0.35, 1] });
-  for (const [a, len] of [[0.3, 3.1], [1.5, 3.8], [2.6, 2.4]]) {
+  for (const [a, len] of [
+    [0.3, 3.1],
+    [1.5, 3.8],
+    [2.6, 2.4],
+  ]) {
     const [cx, cz] = [Math.cos(a), Math.sin(a)];
-    for (let i = 0; i < len * 2; i++) body.light(0.42, 0.12, 0.6, i % 2 ? '#ff6a2a' : '#ff9a3c', { x: cx * (1.4 + i * 0.34), y: 4.4 - i * 0.5, z: -0.6 + cz * (1.4 + i * 0.34), ry: -a, rz: -0.95 });
+    for (let i = 0; i < len * 2; i++)
+      body.light(0.42, 0.12, 0.6, i % 2 ? '#ff6a2a' : '#ff9a3c', {
+        x: cx * (1.4 + i * 0.34),
+        y: 4.4 - i * 0.5,
+        z: -0.6 + cz * (1.4 + i * 0.34),
+        ry: -a,
+        rz: -0.95,
+      });
   }
-  for (let i = 0; i < 12; i++) body.ball(between(rand, 0.4, 0.75), pick(rand, PALM), { x: Math.cos(i * 0.52) * 4.4, y: 0.25, z: Math.sin(i * 0.52) * 4.1 }, 1, 0.35);
+  for (let i = 0; i < 12; i++)
+    body.ball(between(rand, 0.4, 0.75), pick(rand, PALM), { x: Math.cos(i * 0.52) * 4.4, y: 0.25, z: Math.sin(i * 0.52) * 4.1 }, 1, 0.35);
   for (let i = 0; i < 4; i++) {
     stage.moving(new Sculpt().ball(0.6, '#8b8078', {}, 1, 0.3), (puff, time) => {
       const age = (time * 0.16 + i / 4) % 1;
@@ -109,12 +152,24 @@ const volcano: SceneBuilder = (stage) => {
 const fort: SceneBuilder = (stage) => {
   const { body } = stage;
   const stone = '#c9b793';
-  for (const [x, z, w, d] of [[0, -2.6, 5.6, 0.8], [-2.8, 0, 0.8, 5.2], [2.8, 0, 0.8, 5.2], [-1.9, 2.6, 2, 0.8], [1.9, 2.6, 2, 0.8]]) {
+  for (const [x, z, w, d] of [
+    [0, -2.6, 5.6, 0.8],
+    [-2.8, 0, 0.8, 5.2],
+    [2.8, 0, 0.8, 5.2],
+    [-1.9, 2.6, 2, 0.8],
+    [1.9, 2.6, 2, 0.8],
+  ]) {
     body.box(w, 2, d, stone, { x, z });
     const along = Math.max(w, d);
-    for (let i = 0.4; i < along; i += 0.9) body.box(0.5, 0.45, 0.5, '#b8a47e', { x: w > d ? x - w / 2 + i : x, y: 2, z: w > d ? z : z - d / 2 + i });
+    for (let i = 0.4; i < along; i += 0.9)
+      body.box(0.5, 0.45, 0.5, '#b8a47e', { x: w > d ? x - w / 2 + i : x, y: 2, z: w > d ? z : z - d / 2 + i });
   }
-  for (const [x, z] of [[-2.8, -2.6], [2.8, -2.6], [-2.8, 2.6], [2.8, 2.6]]) {
+  for (const [x, z] of [
+    [-2.8, -2.6],
+    [2.8, -2.6],
+    [-2.8, 2.6],
+    [2.8, 2.6],
+  ]) {
     body.tube(0.95, 1.15, 2.9, '#bda981', { x, z }, 9);
     body.cone(1.25, 1.1, '#b2452f', { x, y: 2.9, z }, 9);
   }
@@ -146,12 +201,19 @@ const shipwreck: SceneBuilder = (stage) => {
   body.box(0.8, 0.7, 0.8, '#a57443', { x: 0.7, z: 3, ry: 0.5 });
   rocks(body, rand, 12, 4, '#8f8a80');
   const crab = new Sculpt().ball(0.26, '#d8443a', { s: [1.3, 0.6, 1] });
-  for (const x of [-0.36, 0.36]) crab.ball(0.13, '#e2574b', { x, z: 0.2 }, 0).box(0.06, 0.2, 0.06, '#33261a', { x: x * 0.3, y: 0.1, z: 0.14 });
+  for (const x of [-0.36, 0.36])
+    crab.ball(0.13, '#e2574b', { x, z: 0.2 }, 0).box(0.06, 0.2, 0.06, '#33261a', { x: x * 0.3, y: 0.1, z: 0.14 });
   stage.moving(crab, (part, time) => part.position.set(Math.sin(time * 0.6) * 2.2, 0.2, 3.9));
 };
 
 const tiki: SceneBuilder = ({ body, rand }) => {
-  for (const [x, z] of [[-1.7, -1.9], [1.7, -1.9], [-1.7, 1.1], [1.7, 1.1]]) body.tube(0.13, 0.15, 2.4, WOOD, { x, z });
+  for (const [x, z] of [
+    [-1.7, -1.9],
+    [1.7, -1.9],
+    [-1.7, 1.1],
+    [1.7, 1.1],
+  ])
+    body.tube(0.13, 0.15, 2.4, WOOD, { x, z });
   body.box(3.8, 1.05, 0.7, '#a87443', { z: 1.1 });
   body.box(4.1, 0.14, 1, '#c79257', { y: 1.05, z: 1.15 });
   body.cone(3.6, 1.9, '#cfa355', { y: 2.3, z: -0.4, ry: 0.78 }, 4);
@@ -164,7 +226,14 @@ const tiki: SceneBuilder = ({ body, rand }) => {
   body.box(0.7, 0.22, 0.2, '#ffd34d', { x: -3.4, y: 1.5, z: 1.82 });
   body.box(0.6, 0.26, 0.2, '#f6ecd6', { x: -3.4, y: 0.8, z: 1.82 });
   body.tube(0.05, 0.05, 2.3, '#f6ecd6', { x: 3.4, z: 2.2, rz: 0.12 });
-  for (let i = 0; i < 8; i++) body.cone(0.62, 0.6, i % 2 ? '#f6ecd6' : '#e0416f', { x: 3.12 + Math.cos(i * 0.785) * 0.55, y: 2.05, z: 2.2 + Math.sin(i * 0.785) * 0.55 }, 4);
+  for (let i = 0; i < 8; i++)
+    body.cone(
+      0.62,
+      0.6,
+      i % 2 ? '#f6ecd6' : '#e0416f',
+      { x: 3.12 + Math.cos(i * 0.785) * 0.55, y: 2.05, z: 2.2 + Math.sin(i * 0.785) * 0.55 },
+      4,
+    );
   body.box(0.8, 0.1, 2, '#38b0a0', { x: 3.2, y: 0.05, z: 3.2, ry: 0.3 });
   palm(body, 3.4, -2, 1.3, 0.2);
 };
@@ -181,10 +250,20 @@ export const summer: Theme = {
   landmarks: [treasure, lighthouse, volcano, fort, shipwreck, tiki],
   scatter: (rand) => {
     const reef = new Sculpt();
-    for (let i = 0; i < 4; i++) reef.ball(between(rand, 0.5, 1.1), '#7d8078', { x: between(rand, -1, 1), y: between(rand, -0.2, 0.4), z: between(rand, -1, 1) }, 0, 0.5);
+    for (let i = 0; i < 4; i++)
+      reef.ball(
+        between(rand, 0.5, 1.1),
+        '#7d8078',
+        { x: between(rand, -1, 1), y: between(rand, -0.2, 0.4), z: between(rand, -1, 1) },
+        0,
+        0.5,
+      );
     const islet = new Sculpt().ball(2.1, '#f0d79a', { y: -0.35, s: [1, 0.35, 1] }, 1, 0.15);
     palm(islet, 0, 0, 0.95);
-    const buoy = new Sculpt().tube(0.25, 0.45, 0.8, '#d8443a').tube(0.27, 0.3, 0.25, '#fffaf0', { y: 0.5 }).ball(0.16, '#ffd34d', { y: 0.95 }, 0);
+    const buoy = new Sculpt()
+      .tube(0.25, 0.45, 0.8, '#d8443a')
+      .tube(0.27, 0.3, 0.25, '#fffaf0', { y: 0.5 })
+      .ball(0.16, '#ffd34d', { y: 0.95 }, 0);
     return [
       { shape: reef.geometry(), count: 34, clearance: 5, size: [0.6, 1.4], solid: 1.7, tall: false },
       { shape: islet.geometry(), count: 22, clearance: 6, size: [0.8, 1.3], solid: 2.4, tall: true },
