@@ -9,6 +9,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from build_projects import NAME_PATTERN
+
 DIST = Path(__file__).resolve().parent.parent / "dist" / "site" / "browser"
 
 
@@ -17,6 +19,8 @@ def add_static_routes(dist):
     projects = json.loads((dist / "projects.json").read_text(encoding="utf-8"))["projects"]
     shutil.copyfile(index, dist / "404.html")
     for project in projects:
+        if not NAME_PATTERN.fullmatch(project["name"]):
+            raise ValueError(f"Unsafe project name: {project['name']!r}")
         folder = dist / "project" / project["name"]
         folder.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(index, folder / "index.html")

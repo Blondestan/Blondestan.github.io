@@ -57,7 +57,8 @@ class Cleaning(unittest.TestCase):
 
     def test_only_plain_https_links_survive(self):
         for bad in ["javascript:alert(1)", "http://a.com", "https://user:pw@a.com", "https://", "//a.com",
-                    "data:text/html,x", "https://a.com/\nb", "https:\\\\a.com", "https://[bad", None, 5]:
+                    "data:text/html,x", "https://a.com/\nb", "https:\\\\a.com", "https://[bad", "https://a.com:99999/", "https://a.com:x/",
+                    "https://<b>/", "https://%00/", "https://a\u202eb.com/", None, 5]:
             with self.subTest(bad):
                 self.assertEqual(build_projects.safe_https_url(bad), "")
         self.assertEqual(build_projects.safe_https_url(" https://a.com/x?y=1 "), "https://a.com/x?y=1")
@@ -85,6 +86,17 @@ class PostBuild(unittest.TestCase):
             postbuild.add_static_routes(dist)
             self.assertEqual((dist / "project/game/index.html").read_text(), "app")
             self.assertEqual((dist / "404.html").read_text(), "app")
+
+    def test_a_name_cannot_write_outside_the_site(self):
+        for name in ["../../escaped", "..", ".", ""]:
+            with self.subTest(name), tempfile.TemporaryDirectory() as folder:
+                dist = Path(folder) / "dist"
+                dist.mkdir()
+                (dist / "index.html").write_text("app")
+                (dist / "projects.json").write_text(json.dumps({"projects": [{"name": name}]}))
+                with self.assertRaises(ValueError):
+                    postbuild.add_static_routes(dist)
+                self.assertFalse((dist / "project").exists())
 
 
 class PublishedContent(unittest.TestCase):

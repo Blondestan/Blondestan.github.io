@@ -27,7 +27,8 @@ OUTPUT = ROOT / "public" / "projects.json"
 API = "https://api.github.com"
 PAGE_SIZE = 100
 MAX_PAGES = 10
-NAME_PATTERN = re.compile(r"[A-Za-z0-9._-]{1,100}")
+NAME_PATTERN = re.compile(r"(?!\.+$)[A-Za-z0-9._-]{1,100}")
+HOST_PATTERN = re.compile(r"[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+")
 
 
 def clean_text(value, limit):
@@ -51,7 +52,9 @@ def safe_https_url(value):
     url = value.strip()
     try:
         parts = urlsplit(url)
-        valid = parts.scheme == "https" and parts.hostname and "@" not in parts.netloc
+        # Reading the port raises ValueError when it is not a real one.
+        valid = parts.scheme == "https" and "@" not in parts.netloc and (parts.port or 443) > 0
+        valid = valid and HOST_PATTERN.fullmatch(parts.hostname or "")
     except ValueError:
         return ""
     return url if valid and len(url) <= 500 else ""
@@ -62,7 +65,6 @@ def is_listed(repo, excluded):
     return (
         isinstance(name, str)
         and NAME_PATTERN.fullmatch(name) is not None
-        and name.strip(".") != ""
         and repo.get("private") is False
         and repo.get("visibility", "public") == "public"
         and name.lower() not in excluded
