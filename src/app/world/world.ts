@@ -28,7 +28,7 @@ import { Point, assignVariants, placeLandmarks, worldRadius } from './layout';
 import { Rand, between, hash, pick, seeded } from './random';
 import { Sculpt, solidMaterial } from './sculpt';
 import { THEMES } from './seasons';
-import { Motion, Obstacle, steer } from './steering';
+import { Motion, Obstacle, restOn, steer } from './steering';
 import { Terrain, foamRing, landmarkRadius } from './terrain';
 import { SceneBuilder, Theme } from './theme';
 import { Traveller, createTraveller } from './traveller';
@@ -224,8 +224,9 @@ export class World {
     });
     const { x, z, vx, vz, heading } = this.motion;
     const turn = dt ? Math.atan2(Math.sin(heading - before.heading), Math.cos(heading - before.heading)) / dt : 0;
-    this.traveller.body.position.set(x, this.theme.water ? 0 : this.terrain.heightAt(x, z), z);
-    this.traveller.body.rotation.y = heading;
+    const { y, pitch } = this.theme.water ? { y: 0, pitch: 0 } : restOn(this.terrain.heightAt, this.motion, this.traveller.length);
+    this.traveller.body.position.set(x, y, z);
+    this.traveller.body.rotation.set(pitch, heading, 0, 'YXZ');
     this.traveller.animate(this.time, Math.min(1, Math.hypot(vx, vz) / this.traveller.maxSpeed), turn);
 
     if (!this.options.calm) this.animations.forEach((animate) => animate(this.time));

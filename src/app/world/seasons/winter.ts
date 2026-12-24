@@ -244,7 +244,7 @@ export const winter: Theme = {
     return [
       { shape: tree('#2c6b50'), count: 120, clearance: 3.4, size: [0.8, 1.7], solid: 1.5, tall: true },
       { shape: tree('#3a7a63'), count: 70, clearance: 3.4, size: [0.7, 1.4], solid: 1.5, tall: true },
-      { shape: drift.geometry(), count: 120, clearance: 2.6, size: [0.6, 1.5], solid: 0, tall: false },
+      { shape: drift.geometry(), count: 120, clearance: 2.6, size: [0.6, 1.5], solid: 1.4, tall: false },
       { shape: stone.geometry(), count: 36, clearance: 2.4, size: [0.7, 1.4], solid: 0.7, tall: false },
     ];
   },

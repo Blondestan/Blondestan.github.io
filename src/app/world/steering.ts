@@ -54,3 +54,18 @@ export function steer(
   const heading = turnTowards(motion.heading, moving ? Math.atan2(vx, vz) : restHeading, (moving ? agility * 1.2 : 1.6) * dt);
   return { x, z, vx, vz, heading };
 }
+
+/** Height and forward tilt of something of a given length that lies on the ground. */
+export function restOn(
+  heightAt: (x: number, z: number) => number,
+  { x, z, heading }: Pick<Motion, 'x' | 'z' | 'heading'>,
+  length: number,
+): { y: number; pitch: number } {
+  const middle = heightAt(x, z);
+  if (!length) return { y: middle, pitch: 0 };
+  const dx = (Math.sin(heading) * length) / 2;
+  const dz = (Math.cos(heading) * length) / 2;
+  const front = heightAt(x + dx, z + dz);
+  const back = heightAt(x - dx, z - dz);
+  return { y: Math.max(middle, (front + back) / 2), pitch: -Math.atan2(front - back, length) };
+}

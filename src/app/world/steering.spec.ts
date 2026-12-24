@@ -1,4 +1,4 @@
-import { Motion, steer } from './steering';
+import { Motion, restOn, steer } from './steering';
 
 const still: Motion = { x: 0, z: 10, vx: 0, vz: 0, heading: 0 };
 const base = { dt: 1 / 60, maxSpeed: 10, agility: 8, restHeading: 0, obstacles: [], worldRadius: 50 };
@@ -35,5 +35,20 @@ describe('steer', () => {
 
   it('turns back to the camera when standing', () => {
     expect(walk({ ...still, heading: 3 }, null, 600).heading).toBeCloseTo(0, 1);
+  });
+});
+
+describe('restOn', () => {
+  it('keeps both ends above the snow on slopes and bumps', () => {
+    const hills = (x: number, z: number) => Math.sin(x * 0.3) + Math.cos(z * 0.25);
+    for (let heading = 0; heading < 6.3; heading += 0.7) {
+      for (let x = -10; x < 10; x += 1.3) {
+        const { y, pitch } = restOn(hills, { x, z: x / 2, heading }, 3.6);
+        for (const end of [-1.8, 0, 1.8]) {
+          const ground = hills(x + Math.sin(heading) * end, x / 2 + Math.cos(heading) * end);
+          expect(y - Math.sin(pitch) * end).toBeGreaterThan(ground - 0.06);
+        }
+      }
+    }
   });
 });

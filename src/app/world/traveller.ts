@@ -8,6 +8,8 @@ const HOODIE = '#34333b';
 
 export interface Traveller {
   body: Group;
+  /** Length on the ground, which then follows the slope. 0 for a traveller that stays upright. */
+  length: number;
   maxSpeed: number;
   /** How quickly it turns and speeds up, per second. */
   agility: number;
@@ -100,6 +102,7 @@ function walker(): Traveller {
   root.scale.setScalar(1.5);
   return {
     body: root,
+    length: 0,
     maxSpeed: 11,
     restHeading: 0,
     agility: 9,
@@ -116,15 +119,11 @@ function walker(): Traveller {
 }
 
 function skier(): Traveller {
-  const { root, head, arms, legs } = dave('#c9303a');
-  legs.forEach((leg) =>
-    leg.add(
-      new Sculpt()
-        .box(0.24, 0.07, 2.5, '#d8323f', { y: -0.85, z: 0.1 })
-        .box(0.24, 0.07, 0.4, '#e8b93c', { y: -0.83, z: 1.4, rx: -0.4 })
-        .build(),
-    ),
-  );
+  const { root, head, arms } = dave('#c9303a');
+  const skis = new Sculpt();
+  for (const x of [-0.19, 0.19]) {
+    skis.box(0.24, 0.07, 2.5, '#d8323f', { x, y: 0.05, z: 0.1 }).box(0.24, 0.07, 0.4, '#e8b93c', { x, y: 0.09, z: 1.4, rx: -0.4 });
+  }
   arms.forEach((arm) =>
     arm.add(
       new Sculpt()
@@ -134,11 +133,13 @@ function skier(): Traveller {
     ),
   );
   const tilt = new Group();
-  tilt.add(root);
+  // The skis stay flat on the snow while the body above them leans.
+  tilt.add(root, skis.build());
   tilt.scale.setScalar(1.5);
-  root.position.y = 0.08;
+  root.position.y = 0.1;
   return {
     body: tilt,
+    length: 3.6,
     maxSpeed: 15,
     restHeading: 0.6,
     agility: 3.4,
@@ -215,6 +216,7 @@ function boat(): Traveller {
   body.add(deck, wake);
   return {
     body,
+    length: 0,
     maxSpeed: 13,
     restHeading: 0.85,
     agility: 2.6,
