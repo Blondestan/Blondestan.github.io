@@ -15,6 +15,8 @@ export interface Traveller {
   agility: number;
   /** Heading when standing still. 0 faces the camera. */
   restHeading: number;
+  /** The light it carries, for the dark. */
+  lamp: Object3D;
   /** `pace` goes from 0, standing, to 1, full speed. `turn` is the change in heading per second. */
   animate(time: number, pace: number, turn: number): void;
 }
@@ -100,8 +102,19 @@ function dave(scarf?: string): Figure {
 function walker(): Traveller {
   const { root, head, arms, legs } = dave();
   root.scale.setScalar(1.5);
+  const lamp = joint(
+    new Sculpt()
+      .box(0.26, 0.05, 0.26, '#3a3036', { y: -0.24 })
+      .bulb(0.13, '#ffd27a', { y: -0.1 })
+      .cone(0.2, 0.14, '#3a3036', { y: 0.02 }, 4),
+    0,
+    -0.86,
+    0.08,
+  );
+  arms[1].add(lamp);
   return {
     body: root,
+    lamp,
     length: 0,
     maxSpeed: 11,
     restHeading: 0,
@@ -137,8 +150,12 @@ function skier(): Traveller {
   tilt.add(root, skis.build());
   tilt.scale.setScalar(1.5);
   root.position.y = 0.1;
+  // A headlamp, because both hands hold a pole.
+  const lamp = joint(new Sculpt().box(0.2, 0.14, 0.06, '#2b2d35', { y: -0.07 }).bulb(0.09, '#fff1c4', { z: 0.06 }), 0, 0.76, 0.52);
+  head.add(lamp);
   return {
     body: tilt,
+    lamp,
     length: 3.6,
     maxSpeed: 15,
     restHeading: 0.6,
@@ -208,14 +225,22 @@ function boat(): Traveller {
     for (let i = 0; i < 5; i++) {
       wake.add(
         new Sculpt()
-          .light(0.34 - i * 0.05, 0.05, 0.8, '#ecfbfd', { x: side * (0.9 + i * 0.38), y: 0.24, z: -1.6 - i * 1.05, ry: -side * 0.35 })
+          .flat(0.34 - i * 0.05, 0.05, 0.8, '#ecfbfd', { x: side * (0.9 + i * 0.38), y: 0.24, z: -1.6 - i * 1.05, ry: -side * 0.35 })
           .build(),
       );
     }
   }
   body.add(deck, wake);
+  const lamp = joint(
+    new Sculpt().box(0.06, 0.5, 0.06, '#3a3036').bulb(0.17, '#ffcf73', { y: -0.1 }).cone(0.2, 0.14, '#3a3036', {}, 5),
+    0,
+    1.35,
+    2.75,
+  );
+  deck.add(lamp);
   return {
     body,
+    lamp,
     length: 0,
     maxSpeed: 13,
     restHeading: 0.85,

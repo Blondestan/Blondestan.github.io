@@ -1,4 +1,5 @@
 import type { BufferGeometry } from 'three';
+import type { Flies } from './lamps';
 import type { Rand } from './random';
 import type { Sculpt } from './sculpt';
 
@@ -14,6 +15,8 @@ export type SceneBuilder = (stage: Stage) => void;
 
 export interface Scatter {
   shape: BufferGeometry;
+  /** Lights on it that only show in the dark. */
+  lights?: Sculpt;
   count: number;
   /** Free space needed around a path. */
   clearance: number;
@@ -38,6 +41,11 @@ export interface Theme {
   home: SceneBuilder;
   landmarks: readonly SceneBuilder[];
   scatter(rand: Rand): Scatter[];
+  night: {
+    /** A lantern that stands around each landmark in the dark. */
+    lantern(s: Sculpt, place: { x: number; z: number }, i: number): void;
+    flies?: Flies;
+  };
   /** Small things in the air. */
   air: { colors: string[]; count: number; size: number; fall: number; sway: number };
 }

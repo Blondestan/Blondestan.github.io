@@ -14,7 +14,7 @@ npm run data
 npm start
 ```
 
-Open http://localhost:4200/?season=summer, or any other season.
+Open http://localhost:4200/?season=summer&time=21:30, or any other season and time. Without them the page follows the date and the clock.
 
 ## Publish it
 

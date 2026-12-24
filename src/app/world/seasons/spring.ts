@@ -162,15 +162,26 @@ export const spring: Theme = {
       for (let i = 0; i < 5; i++) flower(s, between(rand, -0.6, 0.6), between(rand, -0.6, 0.6), color, between(rand, 0.3, 0.55));
       return s.geometry();
     };
+    const lanterns = new Sculpt()
+      .bulb(0.17, '#ffdc8c', { x: 0.9, y: 1.5, z: 0.9 })
+      .bulb(0.17, '#ffb0c8', { x: -0.9, y: 1.6, z: 0.8 })
+      .bulb(0.17, '#ffe9b8', { x: 0.1, y: 1.4, z: 1.4 });
     const grass = new Sculpt();
     for (let i = 0; i < 5; i++)
       grass.cone(0.06, 0.5, '#5c9a38', { x: between(rand, -0.25, 0.25), z: between(rand, -0.25, 0.25), rz: between(rand, -0.4, 0.4) }, 3);
     return [
       { shape: tree(LEAVES), count: 90, clearance: 3.4, size: [0.8, 1.4], solid: 0.8, tall: true },
-      { shape: tree(BLOSSOM), count: 45, clearance: 3.4, size: [0.8, 1.3], solid: 0.8, tall: true },
+      { shape: tree(BLOSSOM), lights: lanterns, count: 45, clearance: 3.4, size: [0.8, 1.3], solid: 0.8, tall: true },
       ...PETALS.map((c) => ({ shape: blooms(c), count: 110, clearance: 1.6, size: [0.8, 1.3] as [number, number], solid: 0, tall: false })),
       { shape: grass.geometry(), count: 700, clearance: 1.5, size: [0.8, 1.6], solid: 0, tall: false },
     ];
+  },
+  night: {
+    lantern: (s, { x, z }, i) => {
+      s.box(0.1, 1.9, 0.1, '#7a5233', { x, z }).box(0.6, 0.08, 0.08, '#7a5233', { x: x + 0.22, y: 1.82, z });
+      s.bulb(0.32, i % 2 ? '#ffb0c8' : '#ffdc8c', { x: x + 0.42, y: 1.42, z });
+    },
+    flies: { color: '#dcff7a', count: 70, between: [0.6, 3] },
   },
   air: { colors: BLOSSOM, count: 90, size: 0.16, fall: 0.7, sway: 1.2 },
 };

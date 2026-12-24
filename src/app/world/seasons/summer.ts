@@ -112,7 +112,7 @@ const lighthouse: SceneBuilder = (stage) => {
   body.bulb(0.42, '#fff2a6', { y: 7.3 });
   body.box(0.8, 1.4, 0.2, '#0f6f86', { y: 0.9, z: 1.3 });
   rocks(body, rand, 15, 3.6, '#8f8a80');
-  stage.moving(new Sculpt().light(3.2, 0.12, 0.12, '#fff6c4', { x: 2 }), (beam, time) => {
+  stage.moving(new Sculpt().light(3.2, 0.12, 0.12, '#fff6c4', { x: 2 }).withoutLamps(), (beam, time) => {
     beam.position.y = 7.24;
     beam.rotation.y = time * 0.9;
   });
@@ -266,9 +266,33 @@ export const summer: Theme = {
       .ball(0.16, '#ffd34d', { y: 0.95 }, 0);
     return [
       { shape: reef.geometry(), count: 34, clearance: 5, size: [0.6, 1.4], solid: 1.7, tall: false },
-      { shape: islet.geometry(), count: 22, clearance: 6, size: [0.8, 1.3], solid: 2.4, tall: true },
-      { shape: buoy.geometry(), count: 14, clearance: 3, size: [0.8, 1.1], solid: 0.7, tall: false },
+      {
+        shape: islet.geometry(),
+        lights: new Sculpt().bulb(0.24, '#ffcf73', { x: 0.7, y: 0.75, z: 0.8 }),
+        count: 22,
+        clearance: 6,
+        size: [0.8, 1.3],
+        solid: 2.4,
+        tall: true,
+      },
+      {
+        shape: buoy.geometry(),
+        lights: new Sculpt().bulb(0.2, '#ff6a50', { y: 0.98 }),
+        count: 14,
+        clearance: 3,
+        size: [0.8, 1.1],
+        solid: 0.7,
+        tall: false,
+      },
     ];
+  },
+  night: {
+    lantern: (s, { x, z }) => {
+      s.tube(0.08, 0.06, 1.2, WOOD, { x, z }, 6).tube(0.2, 0.12, 0.3, '#4b4640', { x, y: 1.1, z }, 7);
+      s.bulb(0.32, '#ffa648', { x, y: 1.6, z, s: [1, 1.5, 1] });
+    },
+    // Plankton that shines in the waves.
+    flies: { color: '#6ff0ff', count: 80, between: [0.15, 0.35] },
   },
   air: { colors: ['#ffffff'], count: 0, size: 0, fall: 0, sway: 0 },
 };

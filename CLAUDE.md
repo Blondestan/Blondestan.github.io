@@ -5,7 +5,7 @@ Dave's (Blondestan) public page: a low-poly 3D world that follows the season, wi
 ## Commands
 
 - `npm run data` writes a sample `public/projects.json`. `python3 scripts/build_projects.py` writes the real one.
-- `npm start` serves on http://localhost:4200. Add `?season=spring|summer|autumn|winter` to see a season.
+- `npm start` serves on http://localhost:4200. Add `?season=spring|summer|autumn|winter` to see a season, and `&time=21:30` to see a time of day.
 - `npm run test:py`, `npm test`, `npm run format:check` are the quick checks.
 - `npm run data && npm run build && npm run e2e` runs the browser and security tests on the production build. Set `CHROMIUM_PATH` to use an installed Chromium.
 - `npm run format` fixes formatting. `python3 scripts/gen_ornaments.py` redraws the scroll garlands.
@@ -15,9 +15,11 @@ Dave's (Blondestan) public page: a low-poly 3D world that follows the season, wi
 - `content/profile.json`: text of the introduction scroll, with the links to certificates and publications.
 - `content/projects.config.json`: GitHub owner, whether to show forks, and repositories to hide.
 - `src/app/season/`: which season it is. By whole months: spring starts in March, winter in December.
+  `daylight.ts` works out the height of the sun from the clock, for about 45° north, with the length of day of the season on the screen. It asks for no location and has no imports besides `season.ts`, so other projects can copy it.
 - `src/app/world/seasons/*.ts`: one theme per season with its home, six premade landmarks, plants and weather. To add a landmark, write a `SceneBuilder` and add it to `landmarks`.
 - `src/app/world/layout.ts`: where projects stand and which landmark each gets. A newly created repository goes last, so it never moves the others.
 - `src/app/world/world.ts`: rendering, camera and input. `traveller.ts`: Dave, the boat and the skis.
+- `src/app/world/lighting.ts`: colours of day, dusk and night. By day they are exactly those of the theme. `lamps.ts`: bakes lamp light into the shapes when it first gets dark, which is much cheaper than real lights. Every `light` or `bulb` of a `Sculpt` is a lamp; use `flat` for bright things that are not.
 - `src/app/scroll/`: the parchment dialog. `src/app/project-page/`: the subpage of a project.
 
 ## How a project gets listed

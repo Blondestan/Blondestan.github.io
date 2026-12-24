@@ -20,6 +20,13 @@ function pumpkin(s: Sculpt, x: number, z: number, size: number, y = 0): void {
   s.tube(0.05 * size, 0.09 * size, 0.3 * size, '#5e7234', { x, y: y + 0.66 * size, z, rz: 0.25 }, 5);
 }
 
+/** The carved face of a pumpkin, lit from inside. */
+function face(s: Sculpt, x: number, z: number, size: number): void {
+  for (const side of [-1, 1])
+    s.light(0.17 * size, 0.17 * size, 0.08, '#ffb62e', { x: x + side * 0.2 * size, y: 0.42 * size, z: z + 0.66 * size, rz: Math.PI / 4 });
+  s.light(0.5 * size, 0.1 * size, 0.08, '#ffb62e', { x, y: 0.2 * size, z: z + 0.66 * size });
+}
+
 function hayBale(s: Sculpt, x: number, y: number, z: number, ry = 0): void {
   s.box(1.5, 0.9, 0.9, '#dcb352', { x, y, z, ry });
   for (const d of [-0.4, 0.4]) s.box(0.07, 0.93, 0.93, '#8f6a2c', { x: x + d * Math.cos(ry), y, z: z - d * Math.sin(ry), ry });
@@ -206,6 +213,8 @@ export const autumn: Theme = {
       tuft.cone(0.06, 0.65, '#c9a24a', { x: between(rand, -0.25, 0.25), z: between(rand, -0.25, 0.25), rz: between(rand, -0.45, 0.45) }, 3);
     const gourd = new Sculpt();
     pumpkin(gourd, 0, 0, 1);
+    const carved = new Sculpt();
+    face(carved, 0, 0, 1);
     return [
       ...[FIRE, GOLD, WINE].map((c) => ({
         shape: tree(c),
@@ -217,8 +226,16 @@ export const autumn: Theme = {
       })),
       { shape: litter.geometry(), count: 330, clearance: 0, size: [0.8, 1.4], solid: 0, tall: false },
       { shape: tuft.geometry(), count: 420, clearance: 1.6, size: [0.8, 1.5], solid: 0, tall: false },
-      { shape: gourd.geometry(), count: 26, clearance: 2.2, size: [0.6, 1.1], solid: 0.8, tall: false },
+      { shape: gourd.geometry(), lights: carved, count: 26, clearance: 2.2, size: [0.6, 1.1], solid: 0.8, tall: false },
     ];
+  },
+  night: {
+    lantern: (s, { x, z }, i) => {
+      const size = i % 2 ? 1.1 : 1.4;
+      pumpkin(s, x, z, size);
+      face(s, x, z, size);
+    },
+    flies: { color: '#ffc05a', count: 45, between: [0.6, 3.2] },
   },
   air: { colors: [...FIRE, ...GOLD], count: 80, size: 0.22, fall: 1, sway: 1.6 },
 };

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import profile from '../content/profile.json' with { type: 'json' };
-import { PROJECT, goOutside, mockProjects, watchErrors } from './helpers';
+import { PROJECT, averageBrightness, goOutside, mockProjects, watchErrors } from './helpers';
 
 const LEAVE = { spring: 'Go outside', summer: 'Set sail', autumn: 'Go outside', winter: 'Go outside' };
 
@@ -20,6 +20,52 @@ test('the season follows the date when the address does not name one', async ({ 
   await page.clock.setFixedTime(new Date(2026, 9, 10));
   await page.goto('/?season=nonsense');
   await expect(page.locator('html')).toHaveAttribute('data-season', 'autumn');
+});
+
+test('the light follows the clock, and evening comes sooner in winter', async ({ page }) => {
+  for (const [month, light] of [
+    [11, 'night'],
+    [5, 'day'],
+  ] as const) {
+    await page.clock.setFixedTime(new Date(2026, month, 24, 17, 30));
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-light', light);
+  }
+});
+
+for (const season of Object.keys(LEAVE)) {
+  test(`${season}: the night is darker than the day, and draws without errors`, async ({ page, context }) => {
+    const errors = watchErrors(page);
+    const brightness: number[] = [];
+    const reader = await context.newPage();
+    for (const time of ['12:00', '23:59']) {
+      await page.goto(`/?season=${season}&time=${time}`);
+      await goOutside(page);
+      const picture = (await page.screenshot()).toString('base64');
+      brightness.push(await reader.evaluate(averageBrightness, picture));
+    }
+    expect(brightness[1]).toBeLessThan(brightness[0] * 0.75);
+    expect(brightness[1]).toBeGreaterThan(20);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('a page without the world also gets dark while it is open', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 24, 12) });
+  await page.goto('/project/graphy_server');
+  await expect(page.locator('html')).toHaveAttribute('data-light', 'day');
+  await page.clock.fastForward('08:00:00');
+  await expect(page.locator('html')).toHaveAttribute('data-light', 'night');
+});
+
+test('a chosen time stays while moving between pages, and a wrong one is ignored', async ({ page }) => {
+  await page.goto('/project/graphy_server?season=winter&time=23:00');
+  await expect(page.locator('html')).toHaveAttribute('data-light', 'night');
+  await page.getByRole('link', { name: 'Back to the world' }).click();
+  await expect(page).toHaveURL(/season=winter&time=23(:|%3A)00$/);
+  await page.clock.setFixedTime(new Date(2026, 5, 24, 12));
+  await page.goto('/?time=99:99');
+  await expect(page.locator('html')).toHaveAttribute('data-light', 'day');
 });
 
 test('a click outside and the Escape key both close the introduction', async ({ page }) => {

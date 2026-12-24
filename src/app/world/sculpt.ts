@@ -20,6 +20,7 @@ import {
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { Lamp } from './lamps';
 import { hash, seeded } from './random';
 
 export interface Place {
@@ -34,7 +35,23 @@ export interface Place {
 }
 
 export const solidMaterial = new MeshLambertMaterial({ vertexColors: true });
-const glowMaterial = new MeshBasicMaterial({ vertexColors: true });
+export const glowMaterial = new MeshBasicMaterial({ vertexColors: true });
+/** Drawn without light, like foam. The world darkens it at night. */
+export const plainMaterial = new MeshBasicMaterial({ vertexColors: true });
+
+/** How strongly solid shapes show the light that `bakeLamps` stored in them. */
+export const lampPower = { value: 0 };
+solidMaterial.onBeforeCompile = (shader) => {
+  shader.uniforms['uLamps'] = lampPower;
+  shader.vertexShader = `attribute vec3 lamp;\nvarying vec3 vLamp;\n${shader.vertexShader}`.replace(
+    '#include <begin_vertex>',
+    '#include <begin_vertex>\nvLamp = lamp;',
+  );
+  shader.fragmentShader = `uniform float uLamps;\nvarying vec3 vLamp;\n${shader.fragmentShader}`.replace(
+    '#include <emissivemap_fragment>',
+    '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vLamp * uLamps * diffuseColor.rgb;',
+  );
+};
 
 /**
  * Collects simple shapes and bakes them into one low-poly mesh, so a whole landmark costs
@@ -43,6 +60,9 @@ const glowMaterial = new MeshBasicMaterial({ vertexColors: true });
 export class Sculpt {
   private readonly solid: BufferGeometry[] = [];
   private readonly glowing: BufferGeometry[] = [];
+  private readonly plain: BufferGeometry[] = [];
+  /** Where the lit shapes are, for the light they give at night. */
+  readonly lamps: Lamp[] = [];
 
   box(w: number, h: number, d: number, color: string, place: Place = {}): this {
     return this.add(new BoxGeometry(w, h, d).translate(0, h / 2, 0), color, place);
@@ -99,17 +119,31 @@ export class Sculpt {
 
   /** A lit shape, such as a window or a lamp, that ignores shadow. */
   light(w: number, h: number, d: number, color: string, place: Place = {}): this {
-    this.glowing.push(paint(new BoxGeometry(w, h, d).translate(0, h / 2, 0), color, place, 0));
-    return this;
+    return this.glow(new BoxGeometry(w, h, d).translate(0, h / 2, 0), Math.max(w, h, d) / 2, color, place);
   }
 
   bulb(radius: number, color: string, place: Place = {}): this {
-    this.glowing.push(paint(new IcosahedronGeometry(radius, 0), color, place, 0));
+    return this.glow(new IcosahedronGeometry(radius, 0), radius, color, place);
+  }
+
+  /** A box with an even colour, without light or shadow. It is no lamp and gets dark at night. */
+  flat(w: number, h: number, d: number, color: string, place: Place = {}): this {
+    this.plain.push(paint(new BoxGeometry(w, h, d).translate(0, h / 2, 0), color, place, 0));
+    return this;
+  }
+
+  /** For lit shapes that travel, because the light of lamps is stored where they stood first. */
+  withoutLamps(): this {
+    this.lamps.length = 0;
     return this;
   }
 
   geometry(): BufferGeometry {
     return mergeGeometries(this.solid);
+  }
+
+  glowGeometry(): BufferGeometry {
+    return mergeGeometries(this.glowing);
   }
 
   build(): Group {
@@ -119,8 +153,21 @@ export class Sculpt {
       mesh.castShadow = mesh.receiveShadow = true;
       group.add(mesh);
     }
-    if (this.glowing.length) group.add(new Mesh(mergeGeometries(this.glowing), glowMaterial));
+    if (this.glowing.length) {
+      const glow = new Mesh(this.glowGeometry(), glowMaterial);
+      glow.userData['lamps'] = this.lamps;
+      group.add(glow);
+    }
+    if (this.plain.length) group.add(new Mesh(mergeGeometries(this.plain), plainMaterial));
     return group;
+  }
+
+  private glow(shape: BufferGeometry, size: number, color: string, place: Place): this {
+    const painted = paint(shape, color, place, 0);
+    painted.computeBoundingSphere();
+    this.lamps.push({ at: painted.boundingSphere!.center.clone(), color: new Color(color), reach: 3.2 + size * 5 });
+    this.glowing.push(painted);
+    return this;
   }
 
   private add(shape: BufferGeometry, color: string, place: Place): this {

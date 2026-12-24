@@ -18,6 +18,7 @@ describe('project', () => {
   it('opens only a folder on this site', () => {
     expect(playAddress(project({ playUrl: '/game/' }), {})).toBe('/game/');
     expect(playAddress(project({ playUrl: '/game/' }), { season: 'winter' })).toBe('/game/?season=winter');
+    expect(playAddress(project({ playUrl: '/game/' }), { time: '21:30' })).toBe('/game/?time=21%3A30');
     for (const playUrl of [
       '',
       '/',

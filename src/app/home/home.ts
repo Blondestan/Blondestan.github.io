@@ -66,6 +66,7 @@ export class Home {
           projects: projects.map((project) => project.name),
           startAt: projects.findIndex((project) => project.name === this.visit.lastProject),
           calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
+          daylight: () => this.seasons.followClock(),
           events: {
             focus: (index) => this.reached.set(index),
             open: (index) => this.openLandmark(index),

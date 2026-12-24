@@ -239,14 +239,27 @@ export const winter: Theme = {
       pine(s, 0, 0, 1.25, color, SNOW);
       return s.geometry();
     };
+    // Christmas lights that wind down around the tree.
+    const fairyLights = new Sculpt();
+    for (let i = 0; i < 11; i++) {
+      const [a, down] = [i * 1.9, i / 10];
+      const radius = 0.35 + down * 1.1;
+      fairyLights.bulb(0.13, LIGHTS[i % 4], { x: Math.cos(a) * radius, y: 3.9 - down * 2.9, z: Math.sin(a) * radius });
+    }
     const drift = new Sculpt().ball(1, SNOW, { s: [1.5, 0.3, 1] }, 1, 0.2);
     const stone = new Sculpt().ball(0.6, '#8496a8', { y: 0.2 }, 0, 0.4).ball(0.5, SNOW, { y: 0.45, s: [1, 0.5, 1] }, 0);
     return [
-      { shape: tree('#2c6b50'), count: 120, clearance: 3.4, size: [0.8, 1.7], solid: 1.5, tall: true },
+      { shape: tree('#2c6b50'), lights: fairyLights, count: 120, clearance: 3.4, size: [0.8, 1.7], solid: 1.5, tall: true },
       { shape: tree('#3a7a63'), count: 70, clearance: 3.4, size: [0.7, 1.4], solid: 1.5, tall: true },
       { shape: drift.geometry(), count: 120, clearance: 2.6, size: [0.6, 1.5], solid: 1.4, tall: false },
       { shape: stone.geometry(), count: 36, clearance: 2.4, size: [0.7, 1.4], solid: 0.7, tall: false },
     ];
+  },
+  night: {
+    lantern: (s, { x, z }) => {
+      s.box(0.62, 0.16, 0.62, '#4a3a34', { x, z }).light(0.42, 0.56, 0.42, '#ffc866', { x, y: 0.16, z });
+      s.box(0.62, 0.08, 0.62, '#4a3a34', { x, y: 0.72, z }).cone(0.46, 0.34, SNOW, { x, y: 0.8, z, ry: Math.PI / 4 }, 4);
+    },
   },
   air: { colors: ['#ffffff'], count: 420, size: 0.11, fall: 2, sway: 0.7 },
 };

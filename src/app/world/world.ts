@@ -3,6 +3,7 @@ import {
   Color,
   DirectionalLight,
   Fog,
+  Group,
   HemisphereLight,
   InstancedMesh,
   Material,
@@ -15,6 +16,9 @@ import {
   PerspectiveCamera,
   Plane,
   PlaneGeometry,
+  PointLight,
+  Points,
+  PointsMaterial,
   Quaternion,
   Raycaster,
   Scene,
@@ -23,10 +27,13 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import type { Daylight } from '../season/daylight';
 import type { Season } from '../season/season';
 import { Point, assignVariants, placeLandmarks, worldRadius } from './layout';
+import { Lamp, bakeLamps, halos, lampsIn, moved, swarm } from './lamps';
+import { moodFor } from './lighting';
 import { Rand, between, hash, pick, seeded } from './random';
-import { Sculpt, solidMaterial } from './sculpt';
+import { Sculpt, glowMaterial, lampPower, plainMaterial, solidMaterial } from './sculpt';
 import { THEMES } from './seasons';
 import { Motion, Obstacle, restOn, steer } from './steering';
 import { Terrain, foamRing, landmarkRadius } from './terrain';
@@ -65,6 +72,8 @@ export interface WorldOptions {
   /** Landmark next to which the traveller starts. */
   startAt: number;
   calm: boolean;
+  /** The light of this moment. */
+  daylight: () => Daylight;
   events: WorldEvents;
 }
 
@@ -80,13 +89,28 @@ const KEYS: Record<string, [number, number]> = {
 };
 const CAMERA_ANGLE = 0.86;
 const TAP_DISTANCE = 8;
+/** Seconds between two looks at the clock. */
+const CLOCK_STEP = 10;
+/** Directions from the middle of a landmark in which lanterns stand, clear of its sign. */
+const LANTERNS = [0.18, 0.82, 1.2, 1.8].map((turn) => turn * Math.PI);
 
 export class World {
   private readonly theme: Theme;
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(36, 1, 1, 260);
-  private readonly sun: DirectionalLight;
+  private readonly sun = new DirectionalLight();
+  private readonly ambient = new HemisphereLight();
+  private readonly sky = new Color();
+  private readonly fog = new Fog(0, 95, 165);
+  private readonly soil: Mesh;
+  private readonly landmarks: Group[] = [];
+  private readonly scattered: { mesh: InstancedMesh; lights: Sculpt }[] = [];
+  /** Snowflakes, petals and foam: drawn without light, so they are darkened by hand. */
+  private readonly unlit = [plainMaterial];
+  /** Everything that shows only in the dark. Made when it first gets dark. */
+  private night: { parts: Object3D[]; shines: PointsMaterial[]; torch: PointLight } | null = null;
+  private nextLook = 0;
   private readonly traveller: Traveller;
   private readonly places: Point[];
   private readonly terrain: Terrain;
@@ -126,10 +150,10 @@ export class World {
     this.terrain = new Terrain(this.theme, this.places, this.radius);
     this.obstacles = [{ x: 0, z: 0 }, ...this.places].map((p) => ({ ...p, radius: landmarkRadius(this.theme) }));
 
-    this.scene.background = new Color(this.theme.sky);
-    this.scene.fog = new Fog(this.theme.sky, 95, 165);
-    this.sun = this.addLights();
-    this.addGround();
+    this.scene.background = this.sky;
+    this.scene.fog = this.fog;
+    this.addLights();
+    this.soil = this.addGround();
     this.addLandmark(this.theme.home, { x: 0, z: 0 }, hash('home'));
     const variants = assignVariants(projects, this.theme.landmarks.length);
     this.places.forEach((place, i) => this.addLandmark(this.theme.landmarks[variants[i]], place, hash(projects[i])));
@@ -137,6 +161,7 @@ export class World {
     this.addAir(seeded(7));
 
     this.traveller = createTraveller(this.theme.traveller);
+    this.traveller.lamp.visible = false;
     this.scene.add(this.traveller.body);
     const last = this.places[startAt];
     const start = last ? this.besides(last) : { x: 0, z: landmarkRadius(this.theme) + 1.4 };
@@ -190,9 +215,10 @@ export class World {
     this.listeners.abort();
     this.resizer.disconnect();
     this.scene.traverse((item) => {
-      if (!(item instanceof Mesh)) return;
+      if (!(item instanceof Mesh || item instanceof Points)) return;
       (item.geometry as BufferGeometry).dispose();
       (item.material as Material).dispose();
+      if (item instanceof Points) (item.material as PointsMaterial).map?.dispose();
       if (item instanceof InstancedMesh) item.dispose();
     });
     this.sun.shadow.dispose();
@@ -212,6 +238,10 @@ export class World {
     const dt = Math.min(elapsed, 0.05);
     this.time += dt;
     this.adaptQuality(elapsed);
+    if (now >= this.nextLook) {
+      this.nextLook = now + CLOCK_STEP * 1000;
+      this.applyLight(this.options.daylight());
+    }
 
     const before = this.motion;
     this.motion = steer(before, this.target(), {
@@ -375,24 +405,105 @@ export class World {
     else this.sun.castShadow = false;
   }
 
-  private addLights(): DirectionalLight {
-    const { light } = this.theme;
-    this.scene.add(new HemisphereLight(light.above, light.below, light.ambient));
-    const sun = new DirectionalLight(light.sun, light.sunPower);
+  private applyLight(light: Daylight): void {
+    const mood = moodFor(this.theme, light);
+    this.sky.copy(mood.sky);
+    this.fog.color.copy(mood.sky);
+    this.sun.color.copy(mood.sun);
+    this.sun.intensity = mood.sunPower;
+    this.ambient.color.copy(mood.above);
+    this.ambient.groundColor.copy(mood.below);
+    this.ambient.intensity = mood.ambient;
+    this.unlit.forEach((material) => material.color.copy(mood.shade));
+
+    lampPower.value = light.lamps;
+    if (light.lamps > 0) this.night ??= this.addNight();
+    if (!this.night) return;
+    const { parts, shines, torch } = this.night;
+    parts.forEach((part) => (part.visible = light.lamps > 0));
+    shines.forEach((shine) => (shine.opacity = light.lamps));
+    torch.intensity = 17 * light.lamps;
+  }
+
+  /** Lanterns, lights on trees and buoys, fireflies and the lamp of the traveller. */
+  private addNight(): NonNullable<World['night']> {
+    const { lantern, flies } = this.theme.night;
+    const parts: Object3D[] = [this.traveller.lamp];
+    const shines: PointsMaterial[] = [];
+    const shine = (lamps: Lamp[], size: number, parent: Object3D = this.scene) => {
+      const points = halos(lamps, size);
+      parent.add(points);
+      parts.push(points);
+      shines.push(points.material);
+    };
+
+    const groups = this.landmarks.map((landmark) => {
+      const lanterns = new Sculpt();
+      const away = this.theme.water ? 4.9 : 5.5;
+      LANTERNS.forEach((angle, i) => lantern(lanterns, { x: Math.cos(angle) * away, z: Math.sin(angle) * away }, i));
+      const stand = lanterns.build();
+      landmark.add(stand);
+      parts.push(stand);
+      return lampsIn(landmark);
+    });
+    shine(groups.flat(), 2.6);
+    bakeLamps(this.soil.geometry, groups);
+    this.landmarks.forEach((landmark, i) => {
+      const nearby = [groups[i]];
+      // Moving parts would carry the light away with them.
+      const stands = (item: Object3D) => !item.parent?.userData['moving'];
+      landmark.traverse((item) => {
+        if (item instanceof Mesh && item.material === solidMaterial && stands(item))
+          bakeLamps(item.geometry, nearby, item.getWorldPosition(new Vector3()));
+      });
+    });
+
+    for (const { mesh, lights } of this.scattered) {
+      const glow = new InstancedMesh(lights.glowGeometry(), glowMaterial, mesh.count);
+      glow.instanceMatrix.copy(mesh.instanceMatrix);
+      glow.frustumCulled = false;
+      this.scene.add(glow);
+      parts.push(glow);
+      bakeLamps(mesh.geometry, [lights.lamps]);
+      const spots = Array.from({ length: mesh.count }, (_, i) => {
+        const at = new Matrix4();
+        mesh.getMatrixAt(i, at);
+        return lights.lamps.map((lamp) => moved(lamp, at));
+      });
+      shine(spots.flat(), 1.5);
+    }
+
+    if (flies && !this.options.calm) {
+      const { points, animate } = swarm(flies, seeded(11));
+      this.scene.add(points);
+      parts.push(points);
+      shines.push(points.material);
+      this.animations.push((time) => points.visible && animate(time, this.look));
+    }
+
+    const torch = new PointLight('#ffd9a8', 0, 15, 1.6);
+    torch.position.set(0, 0.9, 0.8);
+    this.traveller.lamp.add(torch);
+    shine([{ at: new Vector3(), color: new Color('#ffd9a8'), reach: 0 }], 2.6, this.traveller.lamp);
+    return { parts, shines, torch };
+  }
+
+  private addLights(): void {
+    const { sun } = this;
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0006;
     sun.shadow.normalBias = 0.05;
     Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 120 });
-    this.scene.add(sun, sun.target);
-    return sun;
+    this.scene.add(this.ambient, sun, sun.target);
   }
 
-  private addGround(): void {
+  private addGround(): Mesh {
     const ground = new Mesh(this.terrain.geometry(), solidMaterial);
     ground.receiveShadow = true;
     this.scene.add(ground);
     if (this.theme.water) this.addWater(this.theme.water.color);
+    return ground;
   }
 
   private addWater(color: string): void {
@@ -413,6 +524,7 @@ export class World {
     this.scene.add(sea);
     this.animations.push((time) => (clock.value = time));
     const foam = new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthWrite: false });
+    this.unlit.push(foam);
     [{ x: 0, z: 0 }, ...this.places].forEach((place, i) => {
       const surf = new Mesh(foamRing(i), foam);
       surf.position.set(place.x, 0.24, place.z);
@@ -427,11 +539,13 @@ export class World {
     build({ body, rand: seeded(seed), moving: (part, animate) => moving.push({ part: part.build(), animate }) });
     const group = body.build();
     moving.forEach(({ part, animate }) => {
+      part.userData['moving'] = true;
       group.add(part);
       animate(part, 0);
       this.animations.push((time) => animate(part, time));
     });
     group.position.set(place.x, this.theme.water ? this.theme.hills : 0, place.z);
+    this.landmarks.push(group);
     this.scene.add(group);
   }
 
@@ -465,6 +579,7 @@ export class World {
       mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       this.scene.add(mesh);
+      if (item.lights) this.scattered.push({ mesh, lights: item.lights });
     }
     this.obstacles.push(...taken.filter((o) => Math.hypot(o.x, o.z) < this.radius + 3));
   }
@@ -480,7 +595,9 @@ export class World {
   private addAir(rand: Rand): void {
     const { colors, count, size, fall, sway } = this.theme.air;
     if (!count || this.options.calm) return;
-    const mesh = new InstancedMesh(new PlaneGeometry(size, size * 0.8), new MeshBasicMaterial({ side: 2 }), count);
+    const material = new MeshBasicMaterial({ side: 2 });
+    this.unlit.push(material);
+    const mesh = new InstancedMesh(new PlaneGeometry(size, size * 0.8), material, count);
     const flakes = Array.from({ length: count }, (_, i) => {
       mesh.setColorAt(i, new Color(pick(rand, colors)));
       return { x: rand() * 60, y: rand() * 20, z: rand() * 50, speed: between(rand, 0.7, 1.3) * fall, phase: rand() * 6 };

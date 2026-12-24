@@ -59,6 +59,16 @@
   --knob: #e8b93c;
 }
 
+/* The world is behind the scrolls and signs, so those keep their paper and stay easy to read. */
+:root[data-light='twilight'] {
+  --sky: #8d7f9c;
+  --ground: #5c5a72;
+}
+:root[data-light='night'] {
+  --sky: #16224a;
+  --ground: #232f58;
+}
+
 *,
 *::before,
 *::after {
