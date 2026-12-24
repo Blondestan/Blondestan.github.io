@@ -11,6 +11,8 @@ export interface Traveller {
   maxSpeed: number;
   /** How quickly it turns and speeds up, per second. */
   agility: number;
+  /** Heading when standing still. 0 faces the camera. */
+  restHeading: number;
   /** `pace` goes from 0, standing, to 1, full speed. `turn` is the change in heading per second. */
   animate(time: number, pace: number, turn: number): void;
 }
@@ -82,10 +84,11 @@ function dave(scarf?: string): Figure {
 
 function walker(): Traveller {
   const { root, head, arms, legs } = dave();
-  root.scale.setScalar(1.25);
+  root.scale.setScalar(1.5);
   return {
     body: root,
     maxSpeed: 11,
+    restHeading: 0,
     agility: 9,
     animate(time, pace) {
       const swing = Math.sin(time * 11) * 0.8 * pace;
@@ -105,11 +108,12 @@ function skier(): Traveller {
   arms.forEach((arm) => arm.add(new Sculpt().tube(0.03, 0.03, 1.5, '#39434f', { y: -1.5, z: -0.12, rx: 0.12 }, 5).ring(0.13, 0.03, '#e8b93c', { y: -1.36, z: -0.12, rx: 1.57 }, 8).build()));
   const tilt = new Group();
   tilt.add(root);
-  tilt.scale.setScalar(1.25);
+  tilt.scale.setScalar(1.5);
   root.position.y = 0.08;
   return {
     body: tilt,
     maxSpeed: 15,
+    restHeading: 0.6,
     agility: 3.4,
     animate(time, pace, turn) {
       const push = Math.sin(time * 5) * pace;
@@ -124,8 +128,8 @@ function skier(): Traveller {
 
 function boat(): Traveller {
   const { root, head, arms } = dave();
-  root.position.set(0, 0.5, -1.35);
-  root.scale.setScalar(1.1);
+  root.position.set(0, 0.5, 0.95);
+  root.scale.setScalar(1.2);
   const hull = new Sculpt();
   const widths = [1.3, 1.75, 1.95, 1.85, 1.5, 0.95, 0.4];
   widths.forEach((w, i) => {
@@ -135,9 +139,9 @@ function boat(): Traveller {
     hull.box(w + 0.16, 0.2, 0.78, i % 2 ? '#c2382e' : '#b2322a', { y: 0.4 + lift, z });
     hull.box(w * 0.75, 0.06, 0.78, '#c79257', { y: 0.46 + lift, z });
   });
-  hull.tube(0.08, 0.11, 4.6, '#6b452b', { y: 0.4, z: 0.5 });
-  hull.box(2.7, 0.11, 0.11, '#6b452b', { y: 4.2, z: 0.6 });
-  hull.box(2.4, 0.09, 0.09, '#6b452b', { y: 1.75, z: 0.68 });
+  hull.tube(0.08, 0.11, 4.6, '#6b452b', { y: 0.4, z: -0.6 });
+  hull.box(2.7, 0.11, 0.11, '#6b452b', { y: 4.2, z: -0.5 });
+  hull.box(2.4, 0.09, 0.09, '#6b452b', { y: 1.75, z: -0.42 });
   hull.tube(0.05, 0.06, 1.5, '#6b452b', { y: 0.6, z: 2.4, rx: 1.15 });
   const sail = new Sculpt();
   for (let i = 0; i < 5; i++) {
@@ -147,16 +151,18 @@ function boat(): Traveller {
     }
   }
   const cloth = sail.build();
-  cloth.position.set(0, 1.82, 0.55);
+  cloth.position.set(0, 1.82, -0.55);
   const pennant = new Sculpt().box(0.05, 0.34, 0.9, '#262229', { z: -0.45 }).build();
-  pennant.position.set(0, 4.75, 0.5);
+  pennant.position.set(0, 4.75, -0.6);
   const body = new Group();
   const deck = new Group();
+  deck.scale.setScalar(1.15);
   deck.add(hull.build(), cloth, pennant, root);
   body.add(deck);
   return {
     body,
     maxSpeed: 13,
+    restHeading: 0.85,
     agility: 2.6,
     animate(time, pace, turn) {
       deck.position.y = 0.18 + Math.sin(time * 1.7) * 0.11;

@@ -163,15 +163,16 @@ const frozenPond: SceneBuilder = (stage) => {
 
 const igloo: SceneBuilder = (stage) => {
   const { body, rand } = stage;
-  for (let row = 0; row < 5; row++) {
-    const radius = 2.9 * Math.cos(row * 0.32);
-    const blocks = 13 - row * 2;
-    for (let i = 0; i < blocks; i++) {
-      const a = (i * Math.PI * 2) / blocks + row * 0.2;
-      body.box((radius * 6.1) / blocks, 0.72, 0.6, (i + row) % 2 ? SNOW : SHADE, { x: Math.cos(a) * radius * 0.92, y: Math.sin(row * 0.32) * 2.7, z: Math.sin(a) * radius * 0.92 - 0.8, ry: Math.PI / 2 - a });
+  body.ball(2.9, SNOW, { z: -0.8 }, 3);
+  for (let row = 1; row < 5; row++) {
+    const lift = row * 0.33;
+    body.ring(2.88 * Math.cos(lift), 0.05, '#b9cee2', { y: 2.88 * Math.sin(lift), z: -0.8, rx: Math.PI / 2 }, 26);
+    for (let i = 0; i < 11 - row * 2; i++) {
+      const a = (i * Math.PI * 2) / (11 - row * 2) + row * 0.4;
+      const r = 2.9 * Math.cos(lift - 0.16);
+      body.box(0.07, 0.8, 0.07, '#b9cee2', { x: Math.cos(a) * r, y: 2.9 * Math.sin(lift - 0.33), z: Math.sin(a) * r - 0.8, ry: -a, rz: lift - 0.16 });
     }
   }
-  body.ball(2.5, SHADE, { z: -0.8 }, 2);
   body.tube(1.15, 1.15, 1.7, SNOW, { y: 0.35, z: 1.4, rx: Math.PI / 2 }, 10);
   body.tube(0.82, 0.82, 0.1, '#33475c', { y: 0.35, z: 3.06, rx: Math.PI / 2 }, 10);
   body.bulb(0.24, '#ffd67a', { y: 1.65, z: 3.05 });
@@ -202,8 +203,8 @@ export const winter: Theme = {
     const drift = new Sculpt().ball(1, SNOW, { s: [1.5, 0.3, 1] }, 1, 0.2);
     const stone = new Sculpt().ball(0.6, '#8496a8', { y: 0.2 }, 0, 0.4).ball(0.5, SNOW, { y: 0.45, s: [1, 0.5, 1] }, 0);
     return [
-      { shape: tree('#2c6b50'), count: 120, clearance: 3.4, size: [0.8, 1.7], solid: 0.8, tall: true },
-      { shape: tree('#3a7a63'), count: 70, clearance: 3.4, size: [0.7, 1.4], solid: 0.8, tall: true },
+      { shape: tree('#2c6b50'), count: 120, clearance: 3.4, size: [0.8, 1.7], solid: 1.5, tall: true },
+      { shape: tree('#3a7a63'), count: 70, clearance: 3.4, size: [0.7, 1.4], solid: 1.5, tall: true },
       { shape: drift.geometry(), count: 120, clearance: 2.6, size: [0.6, 1.5], solid: 0, tall: false },
       { shape: stone.geometry(), count: 36, clearance: 2.4, size: [0.7, 1.4], solid: 0.7, tall: false },
     ];

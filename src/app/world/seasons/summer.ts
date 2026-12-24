@@ -68,7 +68,7 @@ const treasure: SceneBuilder = ({ body, rand }) => {
   for (const x of [-0.2, 0.6, 1.4]) body.box(0.16, 1.04, 1.36, '#e0b23c', { x, z: 1 });
   for (let i = 0; i < 26; i++) body.tube(0.15, 0.15, 0.07, '#ffd34d', { x: between(rand, -0.6, 2), y: i < 16 ? 1.02 : 0.03, z: i < 16 ? between(rand, 0.6, 1.4) : between(rand, 1.9, 2.7), ry: i }, 7);
   for (const c of ['#d8323f', '#38b0a0', '#7a55c7']) body.ball(0.17, c, { x: between(rand, 0, 1.4), y: 1.15, z: 1 }, 0);
-  for (const rz of [0.78, -0.78]) body.box(0.3, 2.1, 0.06, '#c2382e', { x: -2 - rz, y: 0.05, z: 3.3 - Math.abs(rz) * 0.1, rx: Math.PI / 2, ry: 0, rz });
+  for (const ry of [0.78, -0.78]) body.box(0.4, 0.07, 2.3, '#c2382e', { x: -1.6, y: 0.03, z: 2.9, ry });
 };
 
 const lighthouse: SceneBuilder = (stage) => {

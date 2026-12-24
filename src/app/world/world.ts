@@ -104,8 +104,9 @@ export class World {
 
     this.traveller = createTraveller(this.theme.traveller);
     this.scene.add(this.traveller.body);
-    const start = this.places[startAt] ?? { x: 0, z: 0 };
-    this.motion = { x: start.x, z: start.z + landmarkRadius(this.theme) + 1.4, vx: 0, vz: 0, heading: 0 };
+    const last = this.places[startAt];
+    const start = last ? this.besides(last) : { x: 0, z: landmarkRadius(this.theme) + 1.4 };
+    this.motion = { ...start, vx: 0, vz: 0, heading: this.traveller.restHeading };
 
     this.listen(canvas);
     this.resizer = new ResizeObserver(() => this.resize());
@@ -128,12 +129,12 @@ export class World {
   travelTo(index: number): void {
     const place = this.places[index] ?? { x: 0, z: 0 };
     this.pointer = null;
-    this.goal = { x: place.x, z: place.z + landmarkRadius(this.theme) + 1 };
+    this.goal = this.besides(place);
   }
 
   screenPoint(index: number): ScreenPoint {
     const place = this.places[index] ?? { x: 0, z: 0 };
-    const point = new Vector3(place.x, 0, place.z + 5.2).project(this.camera);
+    const point = new Vector3(place.x, 0, place.z + (this.theme.water ? 3.4 : 5.2)).project(this.camera);
     const { clientWidth, clientHeight } = this.options.canvas;
     return {
       x: ((point.x + 1) / 2) * clientWidth,
@@ -156,6 +157,12 @@ export class World {
     this.renderer.dispose();
   }
 
+  /** A spot at the front right of a landmark, clear of its sign. */
+  private besides(place: Point): Point {
+    const step = (landmarkRadius(this.theme) + 1.2) * Math.SQRT1_2;
+    return { x: place.x + step, z: place.z + step };
+  }
+
   private readonly tick = (now: number): void => {
     this.request = requestAnimationFrame(this.tick);
     const elapsed = this.last ? (now - this.last) / 1000 : 0;
@@ -169,6 +176,7 @@ export class World {
       dt,
       maxSpeed: this.traveller.maxSpeed,
       agility: this.traveller.agility,
+      restHeading: this.traveller.restHeading,
       obstacles: this.obstacles,
       worldRadius: this.radius,
     });
@@ -223,7 +231,7 @@ export class World {
     this.zoom += ((this.paused ? 0.72 : 1) - this.zoom) * blend * 0.5;
     this.look.lerp(new Vector3(x, 1, z - 2), blend);
     const narrow = Math.max(1, 1.15 / Math.max(0.5, this.camera.aspect));
-    const distance = 41 * this.zoom * Math.min(1.5, narrow);
+    const distance = 47 * this.zoom * Math.min(1.5, narrow);
     this.camera.position.set(this.look.x, Math.sin(CAMERA_ANGLE) * distance, this.look.z + Math.cos(CAMERA_ANGLE) * distance);
     this.camera.lookAt(this.look);
     this.camera.updateMatrixWorld();

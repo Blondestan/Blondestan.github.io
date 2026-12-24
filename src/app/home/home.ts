@@ -105,7 +105,10 @@ export class Home {
       const point = this.world?.screenPoint(index);
       const style = sign.nativeElement.style;
       style.visibility = point?.visible ? 'visible' : 'hidden';
-      if (point?.visible) style.transform = `translate(${point.x.toFixed(1)}px, ${point.y.toFixed(1)}px)`;
+      if (!point?.visible) return;
+      const half = sign.nativeElement.firstElementChild!.clientWidth / 2 + 8;
+      const x = Math.max(half, Math.min(innerWidth - half, point.x));
+      style.transform = `translate(${x.toFixed(1)}px, ${point.y.toFixed(1)}px)`;
     });
   }
 }

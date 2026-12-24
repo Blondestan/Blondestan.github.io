@@ -5,7 +5,7 @@ export interface Point {
   z: number;
 }
 
-const RING_GAP = 25;
+const RING_GAP = 23;
 /** First ring in the order it fills up, in degrees. Negative angles are further from the camera. */
 const FIRST_RING = [-38, 218, 35, 145, -90, 90];
 

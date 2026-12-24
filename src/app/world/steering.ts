@@ -21,9 +21,9 @@ function turnTowards(from: number, to: number, amount: number): number {
 export function steer(
   motion: Motion,
   target: Point | null,
-  options: { dt: number; maxSpeed: number; agility: number; obstacles: readonly Obstacle[]; worldRadius: number },
+  options: { dt: number; maxSpeed: number; agility: number; restHeading: number; obstacles: readonly Obstacle[]; worldRadius: number },
 ): Motion {
-  const { dt, maxSpeed, agility, obstacles, worldRadius } = options;
+  const { dt, maxSpeed, agility, restHeading, obstacles, worldRadius } = options;
   const dx = target ? target.x - motion.x : 0;
   const dz = target ? target.z - motion.z : 0;
   const distance = Math.hypot(dx, dz);
@@ -50,7 +50,7 @@ export function steer(
     z *= worldRadius / reach;
   }
   const moving = Math.hypot(vx, vz) > 0.6;
-  // Standing still, the traveller looks at the camera.
-  const heading = turnTowards(motion.heading, moving ? Math.atan2(vx, vz) : 0, (moving ? agility * 1.2 : 1.6) * dt);
+  // Standing still, the traveller turns to its best side for the camera.
+  const heading = turnTowards(motion.heading, moving ? Math.atan2(vx, vz) : restHeading, (moving ? agility * 1.2 : 1.6) * dt);
   return { x, z, vx, vz, heading };
 }

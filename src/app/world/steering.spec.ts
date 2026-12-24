@@ -1,7 +1,7 @@
 import { Motion, steer } from './steering';
 
 const still: Motion = { x: 0, z: 10, vx: 0, vz: 0, heading: 0 };
-const base = { dt: 1 / 60, maxSpeed: 10, agility: 8, obstacles: [], worldRadius: 50 };
+const base = { dt: 1 / 60, maxSpeed: 10, agility: 8, restHeading: 0, obstacles: [], worldRadius: 50 };
 
 function walk(start: Motion, target: { x: number; z: number } | null, steps: number, options = {}): Motion {
   let motion = start;

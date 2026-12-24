@@ -10,7 +10,9 @@
     "test:py": "python3 -m unittest discover -s tests",
     "e2e": "playwright test"
   },
-  "engines": { "node": ">=22.22.3" },
+  "engines": {
+    "node": ">=22.22.3"
+  },
   "private": true,
   "packageManager": "npm@10.9.9",
   "dependencies": {
@@ -21,7 +23,7 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@fontsource/alegreya": "^5.3.1",
-    "@fontsource/grenze-gotisch": "^5.3.1",
+    "@fontsource/almendra": "^5.3.1",
     "rxjs": "~7.8.0",
     "three": "^0.188.0",
     "tslib": "^2.3.0"

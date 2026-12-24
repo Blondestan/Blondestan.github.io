@@ -4,7 +4,7 @@ describe('layout', () => {
   it('keeps landmarks apart from each other and from the home', () => {
     const all = [{ x: 0, z: 0 }, ...placeLandmarks(100)];
     all.forEach((a, i) =>
-      all.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(19)),
+      all.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(18)),
     );
   });
 

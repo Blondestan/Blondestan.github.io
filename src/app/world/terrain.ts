@@ -38,17 +38,15 @@ export class Terrain {
 
   geometry(): BufferGeometry {
     const size = (this.radius + 45) * 2;
-    const steps = Math.min(220, Math.round(size / 1.1));
+    const steps = Math.min(240, Math.round(size / 0.8));
     const shape = new PlaneGeometry(size, size, steps, steps).rotateX(-Math.PI / 2).toNonIndexed();
     const position = shape.getAttribute('position');
     for (let i = 0; i < position.count; i++) position.setY(i, this.heightAt(position.getX(i), position.getZ(i)));
     shape.computeVertexNormals();
 
     const colors = new Float32Array(position.count * 3);
-    for (let face = 0; face < position.count; face += 3) {
-      const middle = (get: (i: number) => number) => (get(face) + get(face + 1) + get(face + 2)) / 3;
-      const color = this.colorAt(middle((i) => position.getX(i)), middle((i) => position.getY(i)), middle((i) => position.getZ(i)));
-      for (let i = face; i < face + 3; i++) color.toArray(colors, i * 3);
+    for (let i = 0; i < position.count; i++) {
+      this.colorAt(position.getX(i), position.getY(i), position.getZ(i)).toArray(colors, i * 3);
     }
     shape.setAttribute('color', new BufferAttribute(colors, 3));
     shape.deleteAttribute('uv');
@@ -81,12 +79,12 @@ export class Terrain {
     const tint = noise(x * 3.1, z * 2.7);
     if (water) {
       const color = new Color(water.sand);
-      if (y > hills * 0.86) color.lerp(new Color(ground.high), 0.85 + tint * 0.15);
+      color.lerp(new Color(ground.high), MathUtils.smoothstep(y, hills * 0.72, hills * 0.95));
       return color.offsetHSL(0, 0, tint * 0.018);
     }
     const color = new Color(ground.low).lerp(new Color(ground.high), MathUtils.clamp(0.5 + noise(x, z) * 0.5, 0, 1));
-    if (tint > 0.35) color.lerp(new Color(ground.patch), 0.6);
-    const path = 1 - MathUtils.smoothstep(this.distanceToPath(x, z), 1.1, 1.9);
+    color.lerp(new Color(ground.patch), 0.6 * MathUtils.smoothstep(tint, 0.2, 0.6));
+    const path = 1 - MathUtils.smoothstep(this.distanceToPath(x, z), 0.8, 2.6);
     return color.lerp(new Color(ground.path), path).offsetHSL(0, 0, noise(x * 9, z * 11) * 0.012);
   }
 }

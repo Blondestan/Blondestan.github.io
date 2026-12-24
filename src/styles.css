@@ -1,12 +1,12 @@
-@import '@fontsource/grenze-gotisch/latin-600.css';
-@import '@fontsource/grenze-gotisch/latin-ext-600.css';
+@import '@fontsource/almendra/latin-700.css';
+@import '@fontsource/almendra/latin-ext-700.css';
 @import '@fontsource/alegreya/latin-400.css';
 @import '@fontsource/alegreya/latin-ext-400.css';
 @import '@fontsource/alegreya/latin-700.css';
 @import '@fontsource/alegreya/latin-ext-700.css';
 
 :root {
-  --display: 'Grenze Gotisch', Georgia, serif;
+  --display: 'Almendra', Georgia, serif;
   --text: 'Alegreya', Georgia, serif;
 }
 
@@ -37,7 +37,7 @@ body {
 }
 
 h1, h2, h3, p, ul, ol { margin: 0; }
-h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.05; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; text-wrap: balance; }
 a { color: var(--second); text-underline-offset: 0.18em; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
@@ -48,7 +48,7 @@ a { color: var(--second); text-underline-offset: 0.18em; }
   border-radius: 4px;
   background: var(--accent);
   color: #fff;
-  font: 600 1.45rem/1.15 var(--display);
+  font: 700 1.45rem/1.15 var(--display);
   text-decoration: none;
   cursor: pointer;
   box-shadow: 0 3px 0 color-mix(in srgb, var(--accent), #000 35%);
