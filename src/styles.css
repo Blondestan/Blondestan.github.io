@@ -111,6 +111,10 @@ a {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+/* What stands right in front of the night needs a light outline. */
+:root[data-light='night'] :is(.sign, .bar button, .back):focus-visible {
+  outline-color: var(--paper);
+}
 
 .button {
   display: inline-block;

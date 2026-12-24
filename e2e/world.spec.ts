@@ -50,6 +50,24 @@ for (const season of Object.keys(LEAVE)) {
   });
 }
 
+test('a page left open into a new season keeps the right length of day', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 10, 30, 12) });
+  await page.goto('/project/graphy_server');
+  await expect(page.locator('html')).toHaveAttribute('data-season', 'autumn');
+  await page.clock.fastForward('29:30:00');
+  await expect(page.locator('html')).toHaveAttribute('data-light', 'night');
+});
+
+test('the focus outline stands out from the night', async ({ page }) => {
+  await page.goto('/project/graphy_server?season=spring&time=23:00');
+  const back = page.getByRole('link', { name: 'Back to the world' });
+  await expect(back).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(back).toBeFocused();
+  // The paper colour of spring.
+  await expect(back).toHaveCSS('outline-color', 'rgb(251, 240, 217)');
+});
+
 test('a page without the world also gets dark while it is open', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 11, 24, 12) });
   await page.goto('/project/graphy_server');
