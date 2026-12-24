@@ -5,6 +5,9 @@ updates:
     schedule: { interval: weekly }
     groups:
       all: { patterns: ['*'] }
+    ignore:
+      # Angular decides which TypeScript it supports; `ng update` moves both.
+      - dependency-name: typescript
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
