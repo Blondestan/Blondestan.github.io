@@ -1,0 +1,101 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Once a day, so new public repositories appear without a push here.
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      has_pages: ${{ steps.site.outputs.has_pages }}
+      is_public: ${{ steps.site.outputs.is_public }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Read the repository settings
+        id: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY" --jq '"has_pages=\(.has_pages)\nis_public=\(.private | not)"' >> "$GITHUB_OUTPUT"
+      - run: npm ci --ignore-scripts
+      - name: Known vulnerabilities
+        run: npm audit --audit-level=high
+      - run: npm run format:check
+      - name: Python tests
+        run: npm run test:py
+      - name: Unit tests
+        run: npm test
+      - run: npm run data
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Browser and security tests
+        run: npm run e2e
+
+  codeql:
+    needs: test
+    # Code scanning is free for public repositories only.
+    if: needs.test.outputs.is_public == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: javascript-typescript, python, actions
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+
+  deploy:
+    needs: test
+    # Starts to publish as soon as GitHub Pages is turned on for this repository.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.test.outputs.has_pages == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: List the public repositories
+        run: python3 scripts/build_projects.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: dist/site/browser
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
