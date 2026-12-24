@@ -65,6 +65,11 @@
   box-sizing: border-box;
 }
 
+/* Phones paint a blue box over anything tapped. Buttons show a press in their own way. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
   background: var(--sky);

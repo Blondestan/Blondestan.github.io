@@ -264,3 +264,15 @@ dd {
     font-size: 1.4rem;
   }
 }
+
+.sign:active,
+.bar button:active,
+.list button:active {
+  filter: brightness(0.94);
+}
+.view,
+.sign {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}

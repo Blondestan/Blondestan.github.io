@@ -165,6 +165,15 @@ test('on a phone, signs at the edges point to every project', async ({ page }) =
   }
 });
 
+test('a tap leaves no coloured overlay from the browser', async ({ page }) => {
+  await page.goto('/?season=winter');
+  await expect(page.locator('.sign').first()).toBeAttached();
+  const colors = await page
+    .locator('canvas, button, a')
+    .evaluateAll((items) => items.map((item) => getComputedStyle(item).getPropertyValue('-webkit-tap-highlight-color')));
+  expect(new Set(colors)).toEqual(new Set(['rgba(0, 0, 0, 0)']));
+});
+
 test('nothing is wider than a phone screen, even with a long name', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await mockProjects(page, [{ ...PROJECT, name: 'x'.repeat(100), playUrl: '' }]);
