@@ -1,0 +1,8 @@
+{
+  "projects": [
+    { "name": "graphy_server", "description": "", "language": "", "topics": [], "stars": 0, "fork": true, "updated": "2024-06-17", "repoUrl": "https://github.com/Blondestan/graphy_server", "siteUrl": "", "playUrl": "" },
+    { "name": "first-contributions", "description": "", "language": "", "topics": [], "stars": 0, "fork": true, "updated": "2024-10-10", "repoUrl": "https://github.com/Blondestan/first-contributions", "siteUrl": "", "playUrl": "" },
+    { "name": "fgxgm-SecurityCheckSample", "description": "", "language": "", "topics": [], "stars": 0, "fork": true, "updated": "2025-07-23", "repoUrl": "https://github.com/Blondestan/fgxgm-SecurityCheckSample", "siteUrl": "", "playUrl": "" },
+    { "name": "seasonal-tic-tac-toe", "description": "Tic-tac-toe that changes with the seasons, played on a low-poly 3D board.", "language": "TypeScript", "topics": ["game", "threejs"], "stars": 0, "fork": false, "updated": "2026-12-24", "repoUrl": "https://github.com/Blondestan/seasonal-tic-tac-toe", "siteUrl": "", "playUrl": "/seasonal-tic-tac-toe/" }
+  ]
+}

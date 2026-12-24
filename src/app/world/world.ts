@@ -1,0 +1,409 @@
+import {
+  BufferGeometry, Color, DirectionalLight, Fog, HemisphereLight, InstancedMesh, Material, Matrix4, Mesh, MeshBasicMaterial,
+  MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, Quaternion, Raycaster, Scene,
+  SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
+} from 'three';
+import type { Season } from '../season/season';
+import { Point, assignVariants, placeLandmarks, worldRadius } from './layout';
+import { Rand, between, hash, pick, seeded } from './random';
+import { Sculpt, solidMaterial } from './sculpt';
+import { THEMES } from './seasons';
+import { Motion, Obstacle, steer } from './steering';
+import { Terrain, landmarkRadius } from './terrain';
+import { SceneBuilder, Theme } from './theme';
+import { Traveller, createTraveller } from './traveller';
+
+/** Index used for the home; projects start at 0. */
+export const HOME = -1;
+
+export interface ScreenPoint {
+  x: number;
+  y: number;
+  visible: boolean;
+}
+
+export interface WorldEvents {
+  /** The pointer or the traveller reached a landmark, or left it. */
+  focus(index: number | null): void;
+  open(index: number): void;
+  /** Called after each drawn frame, to move labels. */
+  frame(): void;
+}
+
+export interface WorldOptions {
+  canvas: HTMLCanvasElement;
+  season: Season;
+  projects: readonly string[];
+  /** Landmark next to which the traveller starts. */
+  startAt: number;
+  calm: boolean;
+  events: WorldEvents;
+}
+
+const KEYS: Record<string, [number, number]> = {
+  ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1],
+  ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
+};
+const CAMERA_ANGLE = 0.86;
+const TAP_DISTANCE = 8;
+
+export class World {
+  private readonly theme: Theme;
+  private readonly renderer: WebGLRenderer;
+  private readonly scene = new Scene();
+  private readonly camera = new PerspectiveCamera(36, 1, 1, 260);
+  private readonly sun: DirectionalLight;
+  private readonly traveller: Traveller;
+  private readonly places: Point[];
+  private readonly terrain: Terrain;
+  private readonly radius: number;
+  private readonly obstacles: Obstacle[];
+  private readonly animations: ((time: number) => void)[] = [];
+  private readonly listeners = new AbortController();
+  private readonly resizer: ResizeObserver;
+  private readonly raycaster = new Raycaster();
+  private readonly ground = new Plane(new Vector3(0, 1, 0), 0);
+
+  private motion: Motion;
+  private pointer: Vector2 | null = null;
+  private pressedAt: Vector2 | null = null;
+  private goal: Point | null = null;
+  private readonly keys = new Set<string>();
+  private focused: number | null = null;
+  private paused = true;
+  private zoom = 0.72;
+  private time = 0;
+  private last = 0;
+  private slowFrames = 0;
+  private request = 0;
+  private readonly look = new Vector3();
+
+  constructor(private readonly options: WorldOptions) {
+    const { canvas, season, projects, startAt } = options;
+    this.theme = THEMES[season];
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.outputColorSpace = SRGBColorSpace;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    this.places = placeLandmarks(projects.length);
+    this.radius = worldRadius(this.places);
+    this.terrain = new Terrain(this.theme, this.places, this.radius);
+    this.obstacles = [{ x: 0, z: 0 }, ...this.places].map((p) => ({ ...p, radius: landmarkRadius(this.theme) }));
+
+    this.scene.background = new Color(this.theme.sky);
+    this.scene.fog = new Fog(this.theme.sky, 62, 125);
+    this.sun = this.addLights();
+    this.addGround();
+    this.addLandmark(this.theme.home, { x: 0, z: 0 }, hash('home'));
+    const variants = assignVariants(projects, this.theme.landmarks.length);
+    this.places.forEach((place, i) => this.addLandmark(this.theme.landmarks[variants[i]], place, hash(projects[i])));
+    this.addScatter(seeded(hash(season)));
+    this.addAir(seeded(7));
+
+    this.traveller = createTraveller(this.theme.traveller);
+    this.scene.add(this.traveller.body);
+    const start = this.places[startAt] ?? { x: 0, z: 0 };
+    this.motion = { x: start.x, z: start.z + landmarkRadius(this.theme) + 1.4, vx: 0, vz: 0, heading: 0 };
+
+    this.listen(canvas);
+    this.resizer = new ResizeObserver(() => this.resize());
+    this.resizer.observe(canvas);
+    this.resize();
+    this.moveCamera(1);
+    this.request = requestAnimationFrame(this.tick);
+  }
+
+  /** While a scroll is open the world stays alive, but the traveller waits. */
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+    if (paused) {
+      this.goal = null;
+      this.keys.clear();
+    }
+  }
+
+  /** Walks to a landmark without the pointer. */
+  travelTo(index: number): void {
+    const place = this.places[index] ?? { x: 0, z: 0 };
+    this.pointer = null;
+    this.goal = { x: place.x, z: place.z + landmarkRadius(this.theme) + 1 };
+  }
+
+  screenPoint(index: number): ScreenPoint {
+    const place = this.places[index] ?? { x: 0, z: 0 };
+    const point = new Vector3(place.x, 0, place.z + 5.2).project(this.camera);
+    const { clientWidth, clientHeight } = this.options.canvas;
+    return {
+      x: ((point.x + 1) / 2) * clientWidth,
+      y: ((1 - point.y) / 2) * clientHeight,
+      visible: Math.abs(point.x) < 0.97 && point.y > -0.95 && point.y < 0.9 && point.z < 1,
+    };
+  }
+
+  dispose(): void {
+    cancelAnimationFrame(this.request);
+    this.listeners.abort();
+    this.resizer.disconnect();
+    this.scene.traverse((item) => {
+      if (!(item instanceof Mesh)) return;
+      (item.geometry as BufferGeometry).dispose();
+      (item.material as Material).dispose();
+      if (item instanceof InstancedMesh) item.dispose();
+    });
+    this.sun.shadow.dispose();
+    this.renderer.dispose();
+  }
+
+  private readonly tick = (now: number): void => {
+    this.request = requestAnimationFrame(this.tick);
+    const elapsed = this.last ? (now - this.last) / 1000 : 0;
+    this.last = now;
+    const dt = Math.min(elapsed, 0.05);
+    this.time += dt;
+    this.adaptQuality(elapsed);
+
+    const before = this.motion;
+    this.motion = steer(before, this.paused ? null : this.target(), {
+      dt,
+      maxSpeed: this.traveller.maxSpeed,
+      agility: this.traveller.agility,
+      obstacles: this.obstacles,
+      worldRadius: this.radius,
+    });
+    const { x, z, vx, vz, heading } = this.motion;
+    const turn = dt ? Math.atan2(Math.sin(heading - before.heading), Math.cos(heading - before.heading)) / dt : 0;
+    this.traveller.body.position.set(x, this.theme.water ? 0 : this.terrain.heightAt(x, z), z);
+    this.traveller.body.rotation.y = heading;
+    this.traveller.animate(this.time, Math.min(1, Math.hypot(vx, vz) / this.traveller.maxSpeed), turn);
+
+    if (!this.options.calm) this.animations.forEach((animate) => animate(this.time));
+    this.moveCamera(1 - Math.exp(-3.2 * dt));
+    this.setFocus(this.paused ? null : this.landmarkInReach());
+    this.renderer.render(this.scene, this.camera);
+    this.options.events.frame();
+  };
+
+  /** Where the traveller wants to go: keys first, then the pointer, then a chosen goal. */
+  private target(): Point | null {
+    if (this.keys.size) {
+      const step = [...this.keys].reduce((sum, key) => [sum[0] + KEYS[key][0], sum[1] + KEYS[key][1]], [0, 0]);
+      return { x: this.motion.x + step[0] * 12, z: this.motion.z + step[1] * 12 };
+    }
+    return this.pointer ? this.groundUnder(this.pointer) : this.goal;
+  }
+
+  private groundUnder(pointer: Vector2): Point | null {
+    this.raycaster.setFromCamera(pointer, this.camera);
+    const hit = this.raycaster.ray.intersectPlane(this.ground, new Vector3());
+    return hit ? { x: hit.x, z: hit.z } : null;
+  }
+
+  /** The landmark under the pointer wins over the one next to the traveller. */
+  private landmarkInReach(): number | null {
+    const near = (point: Point, reach: number) => {
+      const found = this.obstacles.findIndex((o, i) => i <= this.places.length && Math.hypot(o.x - point.x, o.z - point.z) < reach);
+      return found < 0 ? null : found - 1;
+    };
+    const pointed = this.pointer && this.groundUnder(this.pointer);
+    const radius = landmarkRadius(this.theme);
+    return (pointed ? near(pointed, radius) : null) ?? near(this.motion, radius + 2.6);
+  }
+
+  private setFocus(index: number | null): void {
+    if (index === this.focused) return;
+    this.focused = index;
+    this.options.canvas.style.cursor = index === null ? '' : 'pointer';
+    this.options.events.focus(index);
+  }
+
+  private moveCamera(blend: number): void {
+    const { x, z } = this.motion;
+    this.zoom += ((this.paused ? 0.72 : 1) - this.zoom) * blend * 0.5;
+    this.look.lerp(new Vector3(x, 1, z - 2), blend);
+    const narrow = Math.max(1, 1.15 / Math.max(0.5, this.camera.aspect));
+    const distance = 41 * this.zoom * Math.min(1.5, narrow);
+    this.camera.position.set(this.look.x, Math.sin(CAMERA_ANGLE) * distance, this.look.z + Math.cos(CAMERA_ANGLE) * distance);
+    this.camera.lookAt(this.look);
+    this.camera.updateMatrixWorld();
+    this.sun.position.set(this.look.x - 22, 40, this.look.z + 16);
+    this.sun.target.position.copy(this.look);
+  }
+
+  private listen(canvas: HTMLCanvasElement): void {
+    const options = { signal: this.listeners.signal };
+    const locate = (event: PointerEvent) => {
+      const box = canvas.getBoundingClientRect();
+      return new Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
+    };
+    canvas.addEventListener('pointermove', (event) => (this.pointer = locate(event)), options);
+    canvas.addEventListener('pointerdown', (event) => {
+      this.pointer = locate(event);
+      this.pressedAt = new Vector2(event.clientX, event.clientY);
+    }, options);
+    canvas.addEventListener('pointerup', (event) => {
+      const tapped = this.pressedAt && this.pressedAt.distanceTo(new Vector2(event.clientX, event.clientY)) < TAP_DISTANCE;
+      this.pressedAt = null;
+      const point = this.groundUnder(locate(event));
+      const index = point && this.obstacles.slice(0, this.places.length + 1).findIndex((o) => Math.hypot(o.x - point.x, o.z - point.z) < o.radius);
+      // A finger leaves the screen, so the traveller finishes the walk to where it was.
+      if (event.pointerType !== 'mouse') {
+        this.goal = point;
+        this.pointer = null;
+      }
+      if (tapped && !this.paused && index !== null && index >= 0) this.options.events.open(index - 1);
+    }, options);
+    const forget = () => {
+      this.pointer = null;
+      this.pressedAt = null;
+    };
+    canvas.addEventListener('pointerleave', forget, options);
+    canvas.addEventListener('pointercancel', forget, options);
+    window.addEventListener('keydown', (event) => {
+      if (this.paused || !(event.code in KEYS) || event.ctrlKey || event.metaKey || event.altKey) return;
+      this.keys.add(event.code);
+      this.pointer = null;
+      this.goal = null;
+      event.preventDefault();
+    }, options);
+    window.addEventListener('keyup', (event) => this.keys.delete(event.code), options);
+    window.addEventListener('blur', () => this.keys.clear(), options);
+  }
+
+  private resize(): void {
+    const { clientWidth, clientHeight } = this.options.canvas;
+    if (!clientWidth || !clientHeight) return;
+    this.renderer.setSize(clientWidth, clientHeight, false);
+    this.camera.aspect = clientWidth / clientHeight;
+    this.camera.updateProjectionMatrix();
+  }
+
+  /** Slow computers get fewer pixels first, and then no shadows. */
+  private adaptQuality(elapsed: number): void {
+    this.slowFrames = elapsed > 0.034 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 1);
+    if (this.slowFrames < 45) return;
+    this.slowFrames = 0;
+    if (this.renderer.getPixelRatio() > 1) this.renderer.setPixelRatio(1);
+    else this.sun.castShadow = false;
+  }
+
+  private addLights(): DirectionalLight {
+    const { light } = this.theme;
+    this.scene.add(new HemisphereLight(light.above, light.below, light.ambient));
+    const sun = new DirectionalLight(light.sun, light.sunPower);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.bias = -0.0006;
+    sun.shadow.normalBias = 0.05;
+    Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 120 });
+    this.scene.add(sun, sun.target);
+    return sun;
+  }
+
+  private addGround(): void {
+    const ground = new Mesh(this.terrain.geometry(), solidMaterial);
+    ground.receiveShadow = true;
+    this.scene.add(ground);
+    if (this.theme.water) this.addWater(this.theme.water.color);
+  }
+
+  private addWater(color: string): void {
+    const size = (this.radius + 60) * 2;
+    const steps = Math.min(200, Math.round(size / 1.6));
+    const material = new MeshLambertMaterial({ color, transparent: true, opacity: 0.8, flatShading: true });
+    const clock = { value: 0 };
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms['uTime'] = clock;
+      shader.vertexShader = `uniform float uTime;\n${shader.vertexShader}`.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        transformed.y += sin(position.x * 0.55 + uTime * 1.3) * 0.1 + sin(position.z * 0.7 - uTime * 1.1 + position.x * 0.3) * 0.11;`,
+      );
+    };
+    const sea = new Mesh(new PlaneGeometry(size, size, steps, steps).rotateX(-Math.PI / 2), material);
+    sea.receiveShadow = true;
+    this.scene.add(sea);
+    this.animations.push((time) => (clock.value = time));
+  }
+
+  private addLandmark(build: SceneBuilder, place: Point, seed: number): void {
+    const body = new Sculpt();
+    const moving: { part: Object3D; animate: (part: Object3D, time: number) => void }[] = [];
+    build({ body, rand: seeded(seed), moving: (part, animate) => moving.push({ part: part.build(), animate }) });
+    const group = body.build();
+    moving.forEach(({ part, animate }) => {
+      group.add(part);
+      animate(part, 0);
+      this.animations.push((time) => animate(part, time));
+    });
+    group.position.set(place.x, this.theme.water ? this.theme.hills : 0, place.z);
+    this.scene.add(group);
+  }
+
+  private addScatter(rand: Rand): void {
+    const reach = this.radius + (this.theme.water ? 28 : 34);
+    const taken: Obstacle[] = [];
+    for (const item of this.theme.scatter(rand)) {
+      const mesh = new InstancedMesh(item.shape, solidMaterial, item.count);
+      let placed = 0;
+      for (let attempt = 0; attempt < item.count * 6 && placed < item.count; attempt++) {
+        const angle = rand() * Math.PI * 2;
+        const distance = Math.sqrt(rand()) * reach;
+        const spot = { x: Math.cos(angle) * distance, z: Math.sin(angle) * distance };
+        const size = between(rand, ...item.size);
+        const radius = item.solid * size;
+        if (!this.isFree(spot, item.clearance, item.tall)) continue;
+        if (radius && taken.some((o) => Math.hypot(o.x - spot.x, o.z - spot.z) < o.radius + radius + 0.8)) continue;
+        const y = this.theme.water ? -0.1 : this.terrain.heightAt(spot.x, spot.z) - 0.05;
+        mesh.setMatrixAt(placed++, new Matrix4().compose(
+          new Vector3(spot.x, y, spot.z),
+          new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), rand() * Math.PI * 2),
+          new Vector3(size, size, size),
+        ));
+        if (radius) taken.push({ ...spot, radius: radius + 0.4 });
+      }
+      mesh.count = placed;
+      mesh.castShadow = item.solid > 0;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      this.scene.add(mesh);
+    }
+    this.obstacles.push(...taken.filter((o) => Math.hypot(o.x, o.z) < this.radius + 3));
+  }
+
+  private isFree({ x, z }: Point, clearance: number, tall: boolean): boolean {
+    if (this.terrain.distanceToPlace(x, z) < landmarkRadius(this.theme) + clearance * 0.6 + 0.6) return false;
+    if (this.terrain.distanceToPath(x, z) < clearance) return false;
+    const hides = (p: Point) => Math.abs(p.x - x) < 9 && z > p.z && z - p.z < 16;
+    return !(tall && [{ x: 0, z: 0 }, ...this.places].some(hides));
+  }
+
+  /** Petals, leaves or snow in a box that follows the camera. */
+  private addAir(rand: Rand): void {
+    const { colors, count, size, fall, sway } = this.theme.air;
+    if (!count || this.options.calm) return;
+    const mesh = new InstancedMesh(new PlaneGeometry(size, size * 0.8), new MeshBasicMaterial({ side: 2 }), count);
+    const flakes = Array.from({ length: count }, (_, i) => {
+      mesh.setColorAt(i, new Color(pick(rand, colors)));
+      return { x: rand() * 60, y: rand() * 20, z: rand() * 50, speed: between(rand, 0.7, 1.3) * fall, phase: rand() * 6 };
+    });
+    mesh.frustumCulled = false;
+    this.scene.add(mesh);
+    const dummy = new Object3D();
+    const wrap = (value: number, size: number) => ((value % size) + size) % size;
+    this.animations.push((time) => {
+      flakes.forEach((flake, i) => {
+        dummy.position.set(
+          this.look.x - 30 + wrap(flake.x + Math.sin(time * 0.8 + flake.phase) * sway + time * 0.9 - this.look.x, 60),
+          wrap(flake.y - time * flake.speed, 20),
+          this.look.z - 25 + wrap(flake.z - this.look.z, 50),
+        );
+        dummy.rotation.set(time * flake.speed + flake.phase, flake.phase, time * 0.6);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    });
+  }
+}

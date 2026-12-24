@@ -1,0 +1,57 @@
+@import '@fontsource/grenze-gotisch/latin-600.css';
+@import '@fontsource/grenze-gotisch/latin-ext-600.css';
+@import '@fontsource/alegreya/latin-400.css';
+@import '@fontsource/alegreya/latin-ext-400.css';
+@import '@fontsource/alegreya/latin-700.css';
+@import '@fontsource/alegreya/latin-ext-700.css';
+
+:root {
+  --display: 'Grenze Gotisch', Georgia, serif;
+  --text: 'Alegreya', Georgia, serif;
+}
+
+:root[data-season='spring'] {
+  --paper: #fbf0d9; --paper-edge: #ecd7ae; --ink: #3a2a1c; --accent: #c93b66; --second: #4d7a2f;
+  --ground: #86b84f; --sky: #cbe8ee; --rod: #7ea653; --rod-dark: #4d7a2f; --knob: #f193b8;
+}
+:root[data-season='summer'] {
+  --paper: #ecd19c; --paper-edge: #c1935190; --ink: #35210f; --accent: #a52f24; --second: #0b5c70;
+  --ground: #1b9db4; --sky: #a9e0ea; --rod: #8a5a34; --rod-dark: #50311a; --knob: #d9a632;
+}
+:root[data-season='autumn'] {
+  --paper: #f1dbb0; --paper-edge: #d5a762; --ink: #3b2113; --accent: #a03c14; --second: #6b2140;
+  --ground: #b98b3e; --sky: #efd9b4; --rod: #7a4526; --rod-dark: #4a2614; --knob: #e2761b;
+}
+:root[data-season='winter'] {
+  --paper: #f8f4ea; --paper-edge: #dcdcd8; --ink: #1f2b38; --accent: #b0232c; --second: #1f5a41;
+  --ground: #eaf2f9; --sky: #bcd3e8; --rod: #c9303a; --rod-dark: #8d1a22; --knob: #e8b93c;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--sky);
+  color: var(--ink);
+  font: 400 1.125rem/1.5 var(--text);
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.05; text-wrap: balance; }
+a { color: var(--second); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.button {
+  display: inline-block;
+  padding: 0.5rem 1.4rem 0.6rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  font: 600 1.45rem/1.15 var(--display);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent), #000 35%);
+}
+.button:hover { filter: brightness(1.08); }
+.button:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent), #000 35%); }

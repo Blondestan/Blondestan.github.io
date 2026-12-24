@@ -1,0 +1,30 @@
+<div class="page">
+  <a class="back" routerLink="/" [queryParams]="seasons.linkParams">Back to the world</a>
+  <main class="sheet" [class.playing]="frame()">
+    @if (project(); as project) {
+      <h1>{{ title(project.name) }}</h1>
+      <p class="intro">{{ summary(project) }}</p>
+      @if (frame(); as address) {
+        <iframe [src]="address" [title]="title(project.name)" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+      }
+      <dl>
+        @if (project.language) { <div><dt>Written in</dt><dd>{{ project.language }}</dd></div> }
+        @if (project.topics.length) { <div><dt>Topics</dt><dd>{{ project.topics.join(', ') }}</dd></div> }
+        @if (project.stars) { <div><dt>Stars</dt><dd>{{ project.stars }}</dd></div> }
+        @if (project.updated) { <div><dt>Last change</dt><dd>{{ project.updated }}</dd></div> }
+      </dl>
+      <p class="links">
+        <a class="button" [href]="project.repoUrl" target="_blank" rel="noopener noreferrer">See the code on GitHub</a>
+        @if (project.siteUrl) { <a [href]="project.siteUrl" target="_blank" rel="noopener noreferrer">Open its website</a> }
+      </p>
+    } @else if (store.state() === 'loading') {
+      <p>Loading the project…</p>
+    } @else if (store.state() === 'failed') {
+      <h1>This page did not load</h1>
+      <p>The list of projects is missing. Refresh the page to try again.</p>
+    } @else {
+      <h1>No such project</h1>
+      <p>It may have a new name, or it is no longer public.</p>
+    }
+  </main>
+</div>

@@ -1,0 +1,24 @@
+{
+  "name": "David Ivušić",
+  "role": "Data engineer and software developer",
+  "place": "Zagreb, Croatia",
+  "intro": "I build data pipelines and the software around them. I work with retail data at Span today, and before that I built software for the maritime industry.",
+  "experience": [
+    { "title": "Data Engineer", "org": "Span", "period": "Aug 2025 to present", "text": "Azure Data Factory pipelines for retail data, change tracking and auditing for a large monitoring system, and faster Azure SQL databases." },
+    { "title": "Software Developer", "org": "Maritime Center of Excellence", "period": "Nov 2023 to Aug 2025", "text": "A management system and an operational center for the maritime industry, a service that reads text from documents, and object detection research." }
+  ],
+  "education": [
+    { "title": "MSc in Computing", "org": "Faculty of Electrical Engineering and Computing", "period": "2022 to 2024" },
+    { "title": "BSc in Computing", "org": "Faculty of Electrical Engineering and Computing", "period": "2019 to 2022" }
+  ],
+  "certifications": ["Databricks Certified Data Engineer Professional", "Microsoft Certified: Azure Fundamentals"],
+  "publications": [
+    { "title": "Segmentation of Lung Cancer in CT Images using Modified U-Net Architecture", "venue": "ELMAR 2024", "url": "https://ieeexplore.ieee.org/document/10694292" },
+    { "title": "Annotated Lung CT Image Database", "venue": "ELMAR 2022", "url": "https://ieeexplore.ieee.org/document/9899805" }
+  ],
+  "skills": ["Python", "SQL", "C#", "TypeScript", "Angular", "Django", ".NET", "PyTorch", "Spark", "Databricks", "Azure"],
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/Blondestan" },
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/david-ivu%C5%A1i%C4%87-aa856022a/" }
+  ]
+}

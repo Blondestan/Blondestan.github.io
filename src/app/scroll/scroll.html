@@ -1,0 +1,12 @@
+<dialog #dialog class="dialog" [class.unrolled]="unrolled()" [attr.aria-label]="label()" (cancel)="cancel($event)" (click)="clickOutside($event)">
+  <div class="scroll">
+    <div class="rod" aria-hidden="true"></div>
+    <img class="garland" [src]="ornament()" alt="" />
+    <div class="window">
+      <div class="paper" #paper tabindex="-1">
+        <ng-content />
+      </div>
+    </div>
+    <div class="rod" aria-hidden="true"></div>
+  </div>
+</dialog>

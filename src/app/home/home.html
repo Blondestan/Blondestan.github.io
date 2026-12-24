@@ -1,0 +1,122 @@
+<main>
+  <canvas #view class="view" role="img" aria-label="A small 3D world with a landmark for each project. Use the arrow keys to move, or open the list of projects."></canvas>
+
+  @if (worldState() === 'ready') {
+    <div class="signs" [class.away]="scroll()">
+      @for (project of store.projects(); track project.name; let i = $index) {
+        <div #sign class="anchor" [class.focused]="focused() === i">
+          <button type="button" class="sign" (click)="openLandmark(i)" (focus)="walkTo(i)">
+            <span class="name">{{ title(project.name) }}</span>
+            @if (focused() === i) {
+              <span class="overview">{{ summary(project) }}</span>
+              <span class="more">Click to read more</span>
+            }
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <nav class="bar" aria-label="Main">
+    <button type="button" (click)="show('about')">{{ profile.name }}</button>
+    <button type="button" (click)="show('projects')">All projects</button>
+  </nav>
+
+  @if (steerHint()) {
+    <p class="hint">{{ copy.steer }}</p>
+  }
+  @if (worldState() === 'unavailable') {
+    <p class="hint lasting">This browser cannot draw the 3D world. Everything is in the list of projects.</p>
+  }
+</main>
+
+<app-scroll [open]="scroll() === 'about'" [label]="'About ' + profile.name" (dismiss)="leaveHome()">
+  <article class="sheet">
+    <header>
+      <h1>{{ profile.name }}</h1>
+      <p class="role">{{ profile.role }}, {{ profile.place }}</p>
+    </header>
+    <p class="intro">{{ profile.intro }}</p>
+
+    <h2>Work</h2>
+    @for (job of profile.experience; track job.period) {
+      <section class="entry">
+        <h3>{{ job.title }}, {{ job.org }}</h3>
+        <p class="when">{{ job.period }}</p>
+        <p>{{ job.text }}</p>
+      </section>
+    }
+
+    <h2>Education</h2>
+    @for (school of profile.education; track school.title) {
+      <section class="entry">
+        <h3>{{ school.title }}</h3>
+        <p class="when">{{ school.period }}</p>
+        <p>{{ school.org }}</p>
+      </section>
+    }
+
+    <h2>Certificates</h2>
+    <ul>
+      @for (certificate of profile.certifications; track certificate) {
+        <li>{{ certificate }}</li>
+      }
+    </ul>
+
+    <h2>Publications</h2>
+    <ul>
+      @for (paper of profile.publications; track paper.url) {
+        <li><a [href]="paper.url" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a>, {{ paper.venue }}</li>
+      }
+    </ul>
+
+    <h2>Tools I use</h2>
+    <p>{{ profile.skills.join(', ') }}</p>
+
+    <p class="links">
+      @for (link of profile.links; track link.url) {
+        <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
+      }
+    </p>
+    <button type="button" class="button leave" (click)="leaveHome()">{{ copy.leave }}</button>
+  </article>
+</app-scroll>
+
+<app-scroll [open]="scroll() === 'projects'" label="All projects" (dismiss)="show(null)">
+  <article class="sheet">
+    <h1>All projects</h1>
+    @switch (store.state()) {
+      @case ('loading') { <p>Loading the projects…</p> }
+      @case ('failed') { <p>The list of projects did not load. Refresh the page to try again.</p> }
+      @default {
+        <ul class="list">
+          @for (project of store.projects(); track project.name; let i = $index) {
+            <li>
+              <button type="button" (click)="openLandmark(i)">
+                <span class="name">{{ title(project.name) }}</span>
+                <span>{{ summary(project) }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li>There are no public projects yet.</li>
+          }
+        </ul>
+      }
+    }
+  </article>
+</app-scroll>
+
+<app-scroll [open]="scroll() === 'project'" [label]="chosen() ? title(chosen()!.name) : 'Project'" (dismiss)="show(null)">
+  @if (chosen(); as project) {
+    <article class="sheet">
+      <h1>{{ title(project.name) }}</h1>
+      <p class="intro">{{ summary(project) }}</p>
+      <dl>
+        @if (project.language) { <div><dt>Written in</dt><dd>{{ project.language }}</dd></div> }
+        @if (project.topics.length) { <div><dt>Topics</dt><dd>{{ project.topics.join(', ') }}</dd></div> }
+        @if (project.updated) { <div><dt>Last change</dt><dd>{{ project.updated }}</dd></div> }
+      </dl>
+      <a class="button leave" [routerLink]="['/project', project.name]" [queryParams]="seasons.linkParams">Check it out</a>
+    </article>
+  }
+</app-scroll>
