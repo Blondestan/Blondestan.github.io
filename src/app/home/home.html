@@ -72,8 +72,7 @@
     <ul>
       @for (paper of profile.publications; track paper.url) {
         <li>
-          <a [href]="paper.url" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a
-          >, {{ paper.venue }}
+          <a [href]="paper.url" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a>, {{ paper.venue }}
         </li>
       }
     </ul>
