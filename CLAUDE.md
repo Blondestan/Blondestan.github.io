@@ -12,7 +12,7 @@ Dave's (Blondestan) public page: a low-poly 3D world that follows the season, wi
 
 ## Where things are
 
-- `content/profile.json`: text of the introduction scroll.
+- `content/profile.json`: text of the introduction scroll, with the links to certificates and publications.
 - `content/projects.config.json`: GitHub owner, whether to show forks, and repositories to hide.
 - `src/app/season/`: which season it is. By whole months: spring starts in March, winter in December.
 - `src/app/world/seasons/*.ts`: one theme per season with its home, six premade landmarks, plants and weather. To add a landmark, write a `SceneBuilder` and add it to `landmarks`.
@@ -20,17 +20,33 @@ Dave's (Blondestan) public page: a low-poly 3D world that follows the season, wi
 - `src/app/world/world.ts`: rendering, camera and input. `traveller.ts`: Dave, the boat and the skis.
 - `src/app/scroll/`: the parchment dialog. `src/app/project-page/`: the subpage of a project.
 
-## Rules
+## How a project gets listed
 
-- Never commit the CV, a phone number, a home address or an email address. A test checks `profile.json`.
+1. Make the repository public and give it a description. Forks and names under `exclude` stay hidden.
+2. Turn on GitHub Pages for it if "Check it out" should open the project itself at `/<name>/`. Without Pages it opens a subpage at `/project/<name>`.
+3. The daily run picks it up, or run "Test and deploy" under Actions to list it at once. No code changes are needed.
+
+A project links back to `/` and may use the `season` option it gets in its address.
+
+## Rules for this project
+
+- Never commit the CV. A test checks `profile.json` for phone numbers and email addresses.
 - Text from GitHub is untrusted. Clean it in `scripts/build_projects.py` and show it only through Angular bindings, never `innerHTML`.
 - Keep the content policy in `src/index.html` strict: no inline scripts and no other servers. Fonts are bundled.
 - Links to projects that run on this site come only from `playAddress`. Never use `bypassSecurityTrust...`.
-- Pin GitHub Actions to a commit. Give each job only the permissions it needs.
-- Every bug fix comes with a test that fails without it. Do not duplicate code.
+- `seasonal-tic-tac-toe`, `medallion-data-pipeline` and `machine-learning-playground` copy the palettes and fonts in `src/styles.css`. Change them together. Those three also follow the visitor's hemisphere; this page always uses northern seasons.
+
+## Dave's standing rules
+
+The same in all four repositories. Change them together.
+
+- One look: the season picks the scenery, the scroll and the colours. New projects get names without a season.
+- Every feature gets tests, and every bug fix a test that fails without it. All of them run in CI.
+- Check every change for security problems. Never commit private details such as a phone number, a home or email address, or a key.
+- Before publishing a larger change, have separate agents review the code, try to break it and judge the design.
+- Every push to `main` is tested and then goes live. Never skip a failing check. Pin GitHub Actions to a commit and give each job only the permissions it needs.
+- Don't duplicate code. Keep it clean, and keep pages fast on a phone.
+- Save cost: Python scripts for whatever can be generated, small models for simple work.
 - Small commits with short messages in the imperative.
-- Keep the cost low: use small models and scripts for simple work.
-
-## Related
-
-"Check it out" opens a repository with GitHub Pages at its own address, `/<name>/`. The others get a subpage at `/project/<name>`. The game `seasonal-tic-tac-toe` shares the palettes and fonts in `src/styles.css`; tell its repository about changes.
+- Dave's copy is in `D:\Programiranje\PersonalWebpage`. Bring it up to date after publishing; don't ask Dave to pull.
+- Keep this file short and true. Update it in the commit that changes what it describes.
