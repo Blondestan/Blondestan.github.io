@@ -202,14 +202,25 @@ function boat(): Traveller {
   const deck = new Group();
   deck.scale.setScalar(1.15);
   deck.add(hull.build(), cloth, pennant, root);
-  body.add(deck);
+  const wake = new Group();
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      wake.add(
+        new Sculpt()
+          .light(0.34 - i * 0.05, 0.05, 0.8, '#ecfbfd', { x: side * (0.9 + i * 0.38), y: 0.24, z: -1.6 - i * 1.05, ry: -side * 0.35 })
+          .build(),
+      );
+    }
+  }
+  body.add(deck, wake);
   return {
     body,
     maxSpeed: 13,
     restHeading: 0.85,
     agility: 2.6,
     animate(time, pace, turn) {
-      deck.position.y = 0.18 + Math.sin(time * 1.7) * 0.11;
+      wake.scale.set(0.6 + pace * 0.4, 1, Math.max(0.01, pace));
+      deck.position.y = 0.42 + Math.sin(time * 1.7) * 0.11;
       deck.rotation.set(
         Math.sin(time * 1.3) * 0.035 - 0.05 * pace,
         0,

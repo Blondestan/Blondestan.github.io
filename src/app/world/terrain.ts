@@ -12,6 +12,28 @@ function noise(x: number, z: number): number {
   return (Math.sin(x * 0.17 + z * 0.09) + Math.sin(z * 0.21 - x * 0.06 + 1.7) + Math.sin((x + z) * 0.34 + 0.6) * 0.45) / 2.45;
 }
 
+/** Distance from the middle of island number `i` to its waterline. */
+function shoreRadius(angle: number, i: number): number {
+  return ISLAND_RADIUS + Math.sin(angle * 3 + i * 2) * 0.7 + Math.sin(angle * 5 + i) * 0.4;
+}
+
+/** A band of surf that follows the shore of island number `i`. */
+export function foamRing(i: number): BufferGeometry {
+  const steps = 72;
+  const corners: number[] = [];
+  for (let step = 0; step < steps; step++) {
+    const [a, b] = [step, step + 1].map((n) => (n / steps) * Math.PI * 2);
+    const at = (angle: number, extra: number) => {
+      const radius = shoreRadius(angle, i) + extra;
+      return [Math.cos(angle) * radius, 0, Math.sin(angle) * radius];
+    };
+    const width = (angle: number) => 0.45 + Math.sin(angle * 9 + i) * 0.14;
+    const [a0, a1, b0, b1] = [at(a, -0.15), at(a, width(a)), at(b, -0.15), at(b, width(b))];
+    corners.push(...a0, ...b0, ...a1, ...a1, ...b0, ...b1);
+  }
+  return new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(corners), 3));
+}
+
 export class Terrain {
   readonly paths: [Point, Point][];
   private readonly places: Point[];
@@ -64,8 +86,7 @@ export class Terrain {
     let height = SEABED;
     this.places.forEach((p, i) => {
       const angle = Math.atan2(z - p.z, x - p.x);
-      const shore = ISLAND_RADIUS + Math.sin(angle * 3 + i * 2) * 0.7 + Math.sin(angle * 5 + i) * 0.4;
-      const distance = Math.hypot(x - p.x, z - p.z) - shore;
+      const distance = Math.hypot(x - p.x, z - p.z) - shoreRadius(angle, i);
       height = Math.max(height, MathUtils.lerp(this.theme.hills, SEABED, MathUtils.smoothstep(distance, -2.6, 4.2)));
     });
     return height + noise(x * 2, z * 2) * 0.12;

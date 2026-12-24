@@ -4,6 +4,8 @@
   [class.unrolled]="unrolled()"
   [attr.aria-label]="label()"
   (cancel)="cancel($event)"
+  (close)="closed.emit()"
+  (pointerdown)="press($event)"
   (click)="clickOutside($event)"
 >
   <div class="scroll">

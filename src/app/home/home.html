@@ -9,8 +9,16 @@
   @if (worldState() === 'ready') {
     <div class="signs" [class.away]="scroll()">
       @for (project of store.projects(); track project.name; let i = $index) {
-        <div #sign class="anchor" [class.focused]="focused() === i">
-          <button type="button" class="sign" (click)="openLandmark(i)" (focus)="walkTo(i)">
+        <div #sign class="anchor" [class.focused]="focused() === i" [class.distant]="distant().has(i)">
+          <button
+            type="button"
+            class="sign"
+            (click)="openLandmark(i)"
+            (focus)="walkTo(i)"
+            (pointerenter)="hovered.set(i)"
+            (pointerleave)="hovered.set(null)"
+          >
+            <span class="arrow" aria-hidden="true"></span>
             <span class="name">{{ title(project.name) }}</span>
             @if (focused() === i) {
               <span class="overview">{{ summary(project) }}</span>
@@ -28,14 +36,14 @@
   </nav>
 
   @if (steerHint()) {
-    <p class="hint">{{ copy.steer }}</p>
+    <p class="hint">{{ steerText }}</p>
   }
   @if (worldState() === 'unavailable') {
     <p class="hint lasting">This browser cannot draw the 3D world. Everything is in the list of projects.</p>
   }
 </main>
 
-<app-scroll [open]="scroll() === 'about'" [label]="'About ' + profile.name" (dismiss)="leaveHome()">
+<app-scroll [open]="scroll() === 'about'" [label]="'About ' + profile.name" (closed)="restoreFocus()" (dismiss)="leaveHome()">
   <article class="sheet">
     <header>
       <h1>{{ profile.name }}</h1>
@@ -89,7 +97,7 @@
   </article>
 </app-scroll>
 
-<app-scroll [open]="scroll() === 'projects'" label="All projects" (dismiss)="show(null)">
+<app-scroll [open]="scroll() === 'projects'" label="All projects" (closed)="restoreFocus()" (dismiss)="show(null)">
   <article class="sheet">
     <h1>All projects</h1>
     @switch (store.state()) {
@@ -117,7 +125,12 @@
   </article>
 </app-scroll>
 
-<app-scroll [open]="scroll() === 'project'" [label]="chosen() ? title(chosen()!.name) : 'Project'" (dismiss)="show(null)">
+<app-scroll
+  [open]="scroll() === 'project'"
+  [label]="chosen() ? title(chosen()!.name) : 'Project'"
+  (closed)="restoreFocus()"
+  (dismiss)="show(null)"
+>
   @if (chosen(); as project) {
     <article class="sheet">
       <h1>{{ title(project.name) }}</h1>

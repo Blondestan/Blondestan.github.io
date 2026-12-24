@@ -12,9 +12,9 @@ export function resolveSeason(requested: string | null, today: Date): Season {
 }
 
 /** Words that change with the season. */
-export const SEASON_COPY: Record<Season, { leave: string; steer: string }> = {
-  spring: { leave: 'Go outside', steer: 'Move the mouse to walk' },
-  summer: { leave: 'Set sail', steer: 'Move the mouse to sail' },
-  autumn: { leave: 'Go outside', steer: 'Move the mouse to walk' },
-  winter: { leave: 'Go outside', steer: 'Move the mouse to ski' },
+export const SEASON_COPY: Record<Season, { leave: string; move: string }> = {
+  spring: { leave: 'Go outside', move: 'walk' },
+  summer: { leave: 'Set sail', move: 'sail' },
+  autumn: { leave: 'Go outside', move: 'walk' },
+  winter: { leave: 'Go outside', move: 'ski' },
 };

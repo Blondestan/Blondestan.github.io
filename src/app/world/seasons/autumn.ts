@@ -53,18 +53,24 @@ const pumpkinPatch: SceneBuilder = ({ body, rand }) => {
 
 const vineyard: SceneBuilder = ({ body, rand }) => {
   for (let row = 0; row < 4; row++) {
-    const z = -3.2 + row * 2;
-    for (let col = 0; col < 5; col++) {
-      const x = -4 + col * 2;
-      body.box(0.14, 1.7, 0.14, '#6b4a2e', { x, z });
-      body.ball(0.72, pick(rand, ['#a87a2c', '#8f8a35', '#b5562b']), { x: x + 0.1, y: 1.4, z, s: [1.35, 0.75, 0.6] }, 1, 0.3);
-      for (let g = 0; g < 3; g++) {
-        const gx = x - 0.5 + g * 0.5;
-        body.ball(0.17, '#5d2148', { x: gx, y: 0.92, z: z + 0.36 }, 0);
-        body.ball(0.13, '#78305c', { x: gx + 0.05, y: 0.74, z: z + 0.36 }, 0);
+    const z = -3.6 + row * 2.1;
+    body.box(8.6, 0.12, 0.9, '#6a4528', { z });
+    for (let col = 0; col < 5; col++) body.box(0.16, 2.1, 0.16, '#5b3d28', { x: -4 + col * 2, z });
+    for (const y of [1, 1.95]) body.box(8.2, 0.05, 0.05, '#d9cfb8', { y, z });
+    for (let i = 0; i < 16; i++) {
+      const x = -3.85 + i * 0.51;
+      const leaf = pick(rand, ['#8c9a35', '#a9a53a', '#6f8433', '#c08a2e']);
+      body.box(0.62, 0.5, 0.42, leaf, { x, y: between(rand, 1.25, 1.55), z, rz: between(rand, -0.4, 0.4), ry: between(rand, -0.5, 0.5) });
+      if (i % 2) continue;
+      for (const [dx, dy, size] of [
+        [-0.13, 1.12, 0.17],
+        [0.13, 1.12, 0.17],
+        [0, 0.92, 0.16],
+        [0, 0.73, 0.11],
+      ]) {
+        body.ball(size, i % 4 ? '#5a1f57' : '#7a2f78', { x: x + dx, y: dy, z: z + 0.32 }, 0);
       }
     }
-    body.box(8.2, 0.05, 0.05, '#4a3320', { y: 1.2, z });
   }
   body.tube(0.55, 0.55, 1.3, '#8a5a2e', { x: 4.4, y: 0.55, z: 3.6, rz: Math.PI / 2 }, 10);
   for (const x of [3.3, 3.95]) body.tube(0.58, 0.58, 0.1, '#3f3a36', { x, y: 0.55, z: 3.6, rz: Math.PI / 2 }, 10);
@@ -175,8 +181,8 @@ const campfire: SceneBuilder = (stage) => {
 export const autumn: Theme = {
   traveller: 'walker',
   sky: '#efd9b4',
-  light: { sun: '#ffd08a', sunPower: 2.8, above: '#ffeccb', below: '#9a6b3a', ambient: 1.35 },
-  ground: { low: '#a08336', high: '#cda14a', path: '#8a6240', patch: '#b5742f' },
+  light: { sun: '#ffd08a', sunPower: 2.6, above: '#ffeccb', below: '#9a6b3a', ambient: 1.35 },
+  ground: { low: '#84803c', high: '#b0a052', path: '#6f4a30', patch: '#a9813c' },
   hills: 1.1,
   rim: 6,
   home,

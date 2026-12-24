@@ -1,4 +1,4 @@
-import { Project, playAddress, projectSummary, projectTitle } from './project';
+import { Project, parseProjects, playAddress, projectSummary, projectTitle } from './project';
 
 const project = (fields: Partial<Project>): Project => ({
   name: 'game',
@@ -34,9 +34,27 @@ describe('project', () => {
     }
   });
 
+  it('reads only what it can use from projects.json', () => {
+    for (const bad of [null, {}, { projects: null }, { projects: {} }, 'x']) expect(() => parseProjects(bad)).toThrow();
+    const [read, ...rest] = parseProjects({
+      projects: [
+        null,
+        5,
+        {},
+        { name: '' },
+        { name: 'a', topics: null, stars: 'x', repoUrl: 'data:text/html,x', siteUrl: 'javascript:x' },
+        { name: 'a' },
+      ],
+    });
+    expect(rest).toEqual([]);
+    expect(read).toEqual(project({ name: 'a' }));
+    expect(parseProjects({ projects: [{ name: 'b', repoUrl: 'javascript:x' }] })[0].repoUrl).toBe('');
+  });
+
   it('makes readable titles', () => {
     expect(projectTitle('seasonal-tic-tac-toe')).toBe('Seasonal tic tac toe');
     expect(projectTitle('graphy_server')).toBe('Graphy server');
+    expect(projectTitle('SecurityCheckSample')).toBe('Security Check Sample');
     expect(projectTitle('---')).toBe('---');
   });
 

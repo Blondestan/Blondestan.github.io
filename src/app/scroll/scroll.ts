@@ -14,9 +14,12 @@ export class Scroll {
   readonly label = input.required<string>();
   /** Fired when the visitor asks to close; the parent then sets `open` to false. */
   readonly dismiss = output<void>();
+  /** Fired after the scroll has rolled up. */
+  readonly closed = output<void>();
 
   protected readonly ornament = computed(() => `/ornaments/${this.season}.svg`);
   protected readonly unrolled = signal(false);
+  private pressedOutside = false;
   private readonly season = inject(SeasonService).season;
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly paper = viewChild.required<ElementRef<HTMLElement>>('paper');
@@ -48,7 +51,12 @@ export class Scroll {
     this.dismiss.emit();
   }
 
-  protected clickOutside(event: MouseEvent): void {
-    if (event.target === this.dialog().nativeElement) this.dismiss.emit();
+  /** A press that starts on the paper, such as selecting text, may end outside without closing. */
+  protected press(event: Event): void {
+    this.pressedOutside = event.target === this.dialog().nativeElement;
+  }
+
+  protected clickOutside(event: Event): void {
+    if (this.pressedOutside && event.target === this.dialog().nativeElement) this.dismiss.emit();
   }
 }

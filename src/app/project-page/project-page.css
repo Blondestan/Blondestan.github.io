@@ -23,6 +23,7 @@
   color: var(--accent);
 }
 .sheet {
+  overflow-wrap: anywhere;
   display: grid;
   gap: 1rem;
   width: 100%;

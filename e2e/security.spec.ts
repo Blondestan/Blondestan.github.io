@@ -12,7 +12,8 @@ test('text from GitHub is never run as HTML or script', async ({ page }) => {
 test('dangerous links and frame addresses are neutralised', async ({ page }) => {
   await mockProjects(page, [{ ...PROJECT, siteUrl: 'javascript:alert(1)', playUrl: '//evil.example/' }]);
   await page.goto('/project/game');
-  await expect(page.getByRole('link', { name: 'Open its website' })).toHaveAttribute('href', /^unsafe:/);
+  await expect(page.getByRole('link', { name: 'See the code on GitHub' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open its website' })).toHaveCount(0);
   await expect(page.locator('iframe')).toHaveCount(0);
 });
 

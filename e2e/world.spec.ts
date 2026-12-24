@@ -90,11 +90,72 @@ test('a world with many projects still starts', async ({ page }) => {
   await expect(page.locator('.anchor')).toHaveCount(60);
 });
 
-test('nothing is wider than a phone screen', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ['/?season=summer', '/project/seasonal-tic-tac-toe?season=summer']) {
+test('a project chosen from the list is where the traveller goes', async ({ page }) => {
+  await page.goto('/?season=spring');
+  await goOutside(page);
+  const sign = page.locator('.anchor').nth(3);
+  await expect(sign).not.toHaveClass(/focused/);
+  await page.getByRole('button', { name: 'All projects' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Seasonal tic tac toe/ })
+    .click();
+  await expect(page.getByRole('link', { name: 'Check it out' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sign).toHaveClass(/focused/);
+  await expect(page.getByRole('button', { name: 'All projects' })).toBeFocused();
+});
+
+test('selecting text past the edge of the scroll keeps it open', async ({ page }) => {
+  await page.goto('/?season=spring');
+  const heading = page.getByRole('heading', { name: 'David Ivušić' });
+  await expect(heading).toBeInViewport();
+  await page.waitForTimeout(900);
+  const box = (await heading.boundingBox())!;
+  await page.mouse.move(box.x + 20, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(10, box.y + 20, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(900);
+  await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('a lost graphics context or a failed download leads to the list', async ({ page }) => {
+  await page.goto('/?season=winter');
+  await goOutside(page);
+  await page.evaluate(() => document.querySelector('canvas')!.dispatchEvent(new Event('webglcontextlost')));
+  await expect(page.getByText('cannot draw the 3D world')).toBeVisible();
+
+  await page.route(/chunk-.*\.js/, async (route) => {
+    const body = await (await route.fetch()).text();
+    return body.includes('WebGLRenderer') ? route.abort() : route.continue();
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Go outside' }).click();
+  await expect(page.getByRole('dialog', { name: 'All projects' })).toBeVisible();
+});
+
+test('on a phone, signs at the edges point to every project', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?season=autumn');
+  await goOutside(page);
+  await expect(page.locator('.sign:visible')).toHaveCount(4);
+  for (const box of await page.locator('.sign').evaluateAll((signs) => signs.map((sign) => sign.getBoundingClientRect().toJSON()))) {
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(390);
+  }
+});
+
+test('nothing is wider than a phone screen, even with a long name', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await mockProjects(page, [{ ...PROJECT, name: 'x'.repeat(100), playUrl: '' }]);
+  for (const path of ['/?season=summer', `/project/${'x'.repeat(100)}`]) {
     await page.goto(path);
     await expect(page.locator('h1:visible')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const clipped = await page
+      .locator('.sheet:visible')
+      .evaluateAll((sheets) => sheets.some((sheet) => sheet.scrollWidth > sheet.clientWidth));
+    expect(clipped).toBe(false);
   }
 });

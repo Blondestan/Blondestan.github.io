@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import type { Project } from './project';
+import { Project, parseProjects } from './project';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
@@ -12,8 +12,7 @@ export class ProjectsService {
     try {
       const reply = await fetch('/projects.json');
       if (!reply.ok) throw new Error(`projects.json: ${reply.status}`);
-      const data = (await reply.json()) as { projects: Project[] };
-      this.projects.set(data.projects);
+      this.projects.set(parseProjects(await reply.json()));
       this.state.set('ready');
     } catch (error) {
       console.error(error);

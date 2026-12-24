@@ -35,13 +35,14 @@ main {
 }
 .sign {
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 0;
-  transform: translate(-50%, 100%);
+  transform: translate(-50%, 0);
   display: grid;
   gap: 0.2rem;
   width: max-content;
-  max-width: min(17rem, 70vw);
+  max-width: min(17rem, 62vw);
+  overflow-wrap: anywhere;
   padding: 0.25rem 0.9rem 0.35rem;
   border: 0;
   border-radius: 3px;
@@ -64,6 +65,30 @@ main {
     0 8px 18px rgb(0 0 0 / 0.32),
     inset 0 4px 0 var(--rod),
     inset 0 -4px 0 var(--rod);
+}
+.arrow {
+  display: none;
+}
+.distant .sign {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.distant .overview,
+.distant .more {
+  display: none;
+}
+.distant .name {
+  font-size: 1.1rem;
+}
+.distant .arrow {
+  display: block;
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%);
+  rotate: var(--towards);
 }
 .more {
   color: var(--accent);
@@ -120,6 +145,7 @@ main {
 }
 
 .sheet {
+  overflow-wrap: anywhere;
   display: grid;
   gap: 0.7rem;
   padding-block: clamp(3.4rem, 13vw, 5.6rem) 2.6rem;
@@ -167,6 +193,7 @@ ul {
 }
 
 .list {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 0.35rem;
   padding: 0;
@@ -211,5 +238,22 @@ dd {
 @media (prefers-reduced-motion: reduce) {
   .signs {
     transition: none;
+  }
+}
+@media (max-width: 599px) {
+  .sign {
+    max-width: 44vw;
+    padding-inline: 0.6rem;
+  }
+  .name,
+  .distant .name {
+    font-size: 1.05rem;
+  }
+  .focused .sign {
+    width: calc(100vw - 1.5rem);
+    max-width: none;
+  }
+  .focused .name {
+    font-size: 1.4rem;
   }
 }

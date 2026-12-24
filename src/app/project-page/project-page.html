@@ -34,7 +34,9 @@
         }
       </dl>
       <p class="links">
-        <a class="button" [href]="project.repoUrl" target="_blank" rel="noopener noreferrer">See the code on GitHub</a>
+        @if (project.repoUrl) {
+          <a class="button" [href]="project.repoUrl" target="_blank" rel="noopener noreferrer">See the code on GitHub</a>
+        }
         @if (project.siteUrl) {
           <a [href]="project.siteUrl" target="_blank" rel="noopener noreferrer">Open its website</a>
         }

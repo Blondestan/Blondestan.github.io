@@ -29,17 +29,22 @@ import { Rand, between, hash, pick, seeded } from './random';
 import { Sculpt, solidMaterial } from './sculpt';
 import { THEMES } from './seasons';
 import { Motion, Obstacle, steer } from './steering';
-import { Terrain, landmarkRadius } from './terrain';
+import { Terrain, foamRing, landmarkRadius } from './terrain';
 import { SceneBuilder, Theme } from './theme';
 import { Traveller, createTraveller } from './traveller';
 
 /** Index used for the home; projects start at 0. */
 export const HOME = -1;
 
-export interface ScreenPoint {
+export interface SignSpot {
   x: number;
   y: number;
-  visible: boolean;
+  /** True when the sign stands over the landmark instead of in front of it. */
+  above: boolean;
+  onScreen: boolean;
+  /** How far the traveller is, and in which direction the landmark lies on the screen. */
+  distance: number;
+  angle: number;
 }
 
 export interface WorldEvents {
@@ -48,6 +53,9 @@ export interface WorldEvents {
   open(index: number): void;
   /** Called after each drawn frame, to move labels. */
   frame(): void;
+  /** The graphics card dropped the picture, and later gave it back. */
+  lost(): void;
+  restored(): void;
 }
 
 export interface WorldOptions {
@@ -119,7 +127,7 @@ export class World {
     this.obstacles = [{ x: 0, z: 0 }, ...this.places].map((p) => ({ ...p, radius: landmarkRadius(this.theme) }));
 
     this.scene.background = new Color(this.theme.sky);
-    this.scene.fog = new Fog(this.theme.sky, 62, 125);
+    this.scene.fog = new Fog(this.theme.sky, 95, 165);
     this.sun = this.addLights();
     this.addGround();
     this.addLandmark(this.theme.home, { x: 0, z: 0 }, hash('home'));
@@ -142,7 +150,7 @@ export class World {
     this.request = requestAnimationFrame(this.tick);
   }
 
-  /** While a scroll is open the world stays alive, but the traveller waits. */
+  /** While a scroll is open the traveller only walks to a goal, not after the pointer. */
   setPaused(paused: boolean): void {
     this.paused = paused;
     if (paused) {
@@ -158,15 +166,23 @@ export class World {
     this.goal = this.besides(place);
   }
 
-  screenPoint(index: number): ScreenPoint {
-    const place = this.places[index] ?? { x: 0, z: 0 };
-    const point = new Vector3(place.x, 0, place.z + (this.theme.water ? 3.4 : 5.2)).project(this.camera);
-    const { clientWidth, clientHeight } = this.options.canvas;
-    return {
-      x: ((point.x + 1) / 2) * clientWidth,
-      y: ((1 - point.y) / 2) * clientHeight,
-      visible: Math.abs(point.x) < 0.97 && point.y > -0.95 && point.y < 0.9 && point.z < 1,
-    };
+  /** Where the sign of a landmark goes. Off the screen, that is the edge nearest to the landmark. */
+  signSpot(index: number, focused: boolean): SignSpot {
+    const place = this.places[index];
+    const { clientWidth: width, clientHeight: height } = this.options.canvas;
+    const dx = place.x - this.look.x;
+    // The camera looks down at an angle, so depth takes less of the screen than width.
+    const dy = (place.z - this.look.z) * Math.sin(CAMERA_ANGLE);
+    const point = new Vector3(place.x, 0, place.z).project(this.camera);
+    const onScreen = Math.abs(point.x) < 1 && Math.abs(point.y) < 1 && point.z < 1;
+    const spot = { above: focused && onScreen, onScreen, distance: Math.hypot(dx, dy), angle: Math.atan2(dy, dx) };
+    if (!onScreen) {
+      const reach = Math.min(width / 2 / Math.abs(dx || 1e-6), height / 2 / Math.abs(dy || 1e-6));
+      return { ...spot, x: width / 2 + dx * reach, y: height / 2 + dy * reach };
+    }
+    const anchor = focused ? new Vector3(place.x, 6.5, place.z - 2) : new Vector3(place.x, 0, place.z + (this.theme.water ? 4 : 5.2));
+    anchor.project(this.camera);
+    return { ...spot, x: ((anchor.x + 1) / 2) * width, y: ((1 - anchor.y) / 2) * height };
   }
 
   dispose(): void {
@@ -198,7 +214,7 @@ export class World {
     this.adaptQuality(elapsed);
 
     const before = this.motion;
-    this.motion = steer(before, this.paused ? null : this.target(), {
+    this.motion = steer(before, this.target(), {
       dt,
       maxSpeed: this.traveller.maxSpeed,
       agility: this.traveller.agility,
@@ -221,6 +237,7 @@ export class World {
 
   /** Where the traveller wants to go: keys first, then the pointer, then a chosen goal. */
   private target(): Point | null {
+    if (this.paused) return this.goal;
     if (this.keys.size) {
       const step = [...this.keys].reduce((sum, key) => [sum[0] + KEYS[key][0], sum[1] + KEYS[key][1]], [0, 0]);
       return { x: this.motion.x + step[0] * 12, z: this.motion.z + step[1] * 12 };
@@ -257,7 +274,7 @@ export class World {
     this.zoom += ((this.paused ? 0.72 : 1) - this.zoom) * blend * 0.5;
     this.look.lerp(new Vector3(x, 1, z - 2), blend);
     const narrow = Math.max(1, 1.15 / Math.max(0.5, this.camera.aspect));
-    const distance = 47 * this.zoom * Math.min(1.5, narrow);
+    const distance = 52 * this.zoom * Math.min(1.8, narrow);
     this.camera.position.set(this.look.x, Math.sin(CAMERA_ANGLE) * distance, this.look.z + Math.cos(CAMERA_ANGLE) * distance);
     this.camera.lookAt(this.look);
     this.camera.updateMatrixWorld();
@@ -303,6 +320,8 @@ export class World {
     };
     canvas.addEventListener('pointerleave', forget, options);
     canvas.addEventListener('pointercancel', forget, options);
+    canvas.addEventListener('webglcontextlost', () => this.options.events.lost(), options);
+    canvas.addEventListener('webglcontextrestored', () => this.options.events.restored(), options);
     window.addEventListener(
       'keydown',
       (event) => {
@@ -314,7 +333,15 @@ export class World {
       },
       options,
     );
-    window.addEventListener('keyup', (event) => this.keys.delete(event.code), options);
+    window.addEventListener(
+      'keyup',
+      (event) => {
+        // macOS does not report other keys that are released while Command is down.
+        if (event.key === 'Meta') this.keys.clear();
+        this.keys.delete(event.code);
+      },
+      options,
+    );
     window.addEventListener('blur', () => this.keys.clear(), options);
   }
 
@@ -372,6 +399,13 @@ export class World {
     sea.receiveShadow = true;
     this.scene.add(sea);
     this.animations.push((time) => (clock.value = time));
+    const foam = new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthWrite: false });
+    [{ x: 0, z: 0 }, ...this.places].forEach((place, i) => {
+      const surf = new Mesh(foamRing(i), foam);
+      surf.position.set(place.x, 0.24, place.z);
+      this.scene.add(surf);
+      this.animations.push((time) => surf.scale.setScalar(1.03 + Math.sin(time * 1.1 + i) * 0.03));
+    });
   }
 
   private addLandmark(build: SceneBuilder, place: Point, seed: number): void {

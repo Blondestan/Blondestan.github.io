@@ -98,6 +98,18 @@
   scrollbar-color: var(--rod) transparent;
   scrollbar-width: thin;
 }
+/* The text fades out above the lower rod, which shows that there is more. */
+.window {
+  position: relative;
+}
+.window::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.8rem 0;
+  height: 2.6rem;
+  background: linear-gradient(transparent, var(--paper));
+  pointer-events: none;
+}
 /* Pirates do not look after their maps: burnt sides. */
 :host-context([data-season='summer']) .window {
   clip-path: polygon(

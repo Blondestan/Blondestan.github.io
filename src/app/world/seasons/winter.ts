@@ -29,7 +29,7 @@ function candyCane(s: Sculpt, x: number, z: number, size: number): void {
 
 function lightString(stage: Stage, points: [number, number, number][]): void {
   points.forEach(([x, y, z], i) =>
-    stage.moving(new Sculpt().bulb(0.13, LIGHTS[i % 4]), (bulb, time) => {
+    stage.moving(new Sculpt().bulb(0.2, LIGHTS[i % 4]), (bulb, time) => {
       bulb.position.set(x, y, z);
       bulb.scale.setScalar(0.85 + Math.sin(time * 2.4 + i * 1.7) * 0.35);
     }),
@@ -228,7 +228,7 @@ export const winter: Theme = {
   traveller: 'skier',
   sky: '#bcd3e8',
   light: { sun: '#ffe2c4', sunPower: 2.1, above: '#cfe3fb', below: '#a9bfd8', ambient: 1.6 },
-  ground: { low: '#d3e2f1', high: '#fbfdff', path: '#c2d6ea', patch: '#e9f2fa' },
+  ground: { low: '#c3d7ec', high: '#e4eef8', path: '#a3bfdc', patch: '#d5e3f1' },
   hills: 1.7,
   rim: 13,
   home,

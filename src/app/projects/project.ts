@@ -13,6 +13,29 @@ export interface Project {
   playUrl: string;
 }
 
+const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+const https = (value: unknown): string => (text(value).startsWith('https://') ? text(value) : '');
+
+/** Reads projects.json. Entries without a name are dropped and wrong fields become empty. */
+export function parseProjects(data: unknown): Project[] {
+  const list = (data as { projects?: unknown } | null)?.projects;
+  if (!Array.isArray(list)) throw new Error('projects.json has no list of projects');
+  const entries = list.filter((entry) => text(entry?.name) !== '') as Record<string, unknown>[];
+  const unique = new Map(entries.map((entry) => [entry['name'], entry]));
+  return [...unique.values()].map((entry) => ({
+    name: text(entry['name']),
+    description: text(entry['description']),
+    language: text(entry['language']),
+    topics: Array.isArray(entry['topics']) ? entry['topics'].map(text).filter(Boolean) : [],
+    stars: Number(entry['stars']) || 0,
+    fork: entry['fork'] === true,
+    updated: text(entry['updated']),
+    repoUrl: https(entry['repoUrl']),
+    siteUrl: https(entry['siteUrl']),
+    playUrl: text(entry['playUrl']),
+  }));
+}
+
 const PLAY_PATH = /^\/[A-Za-z0-9._-]*[A-Za-z0-9_-][A-Za-z0-9._-]*\/$/;
 
 /** The only addresses that may go in a frame: one folder on this site. */
@@ -22,7 +45,11 @@ export function playAddress(project: Project, season: string): string | null {
 
 /** "seasonal-tic-tac-toe" reads better as "Seasonal tic tac toe". */
 export function projectTitle(name: string): string {
-  const words = name.replace(/[-_.]+/g, ' ').trim() || name;
+  const words =
+    name
+      .replace(/([a-z])(?=[A-Z])/g, '$1 ')
+      .replace(/[-_.]+/g, ' ')
+      .trim() || name;
   return words[0].toUpperCase() + words.slice(1);
 }
 
