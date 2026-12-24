@@ -1,4 +1,5 @@
 {
   "owner": "Blondestan",
+  "showForks": false,
   "exclude": ["Blondestan.github.io", "Blondestan"]
 }

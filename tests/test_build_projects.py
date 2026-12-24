@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_projects  # noqa: E402
 import postbuild  # noqa: E402
 
-CONFIG = {"owner": "Blondestan", "exclude": ["Blondestan.github.io"]}
+CONFIG = {"owner": "Blondestan", "exclude": ["Blondestan.github.io"], "showForks": False}
 
 
 def repo(name="game", **fields):
@@ -32,6 +32,12 @@ class SelectProjects(unittest.TestCase):
 
     def test_excluded_names_ignore_case(self):
         self.assertEqual(self.names(repo("blondestan.GITHUB.io"), repo("c")), ["c"])
+
+    def test_forks_are_listed_only_when_the_config_asks_for_them(self):
+        repos = [repo("own", fork=False), repo("forked", fork=True)]
+        self.assertEqual(self.names(*repos), ["own"])
+        with_forks = build_projects.select_projects(repos, {**CONFIG, "showForks": True})
+        self.assertEqual([p["name"] for p in with_forks], ["forked", "own"])
 
     def test_unsafe_names_are_dropped(self):
         self.assertEqual(self.names(repo("../x"), repo(".."), repo("a/b"), repo("a\n"), repo(None), repo("ok-1.0_x")), ["ok-1.0_x"])

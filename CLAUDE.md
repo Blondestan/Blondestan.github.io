@@ -13,7 +13,7 @@ Dave's (Blondestan) public page: a low-poly 3D world that follows the season, wi
 ## Where things are
 
 - `content/profile.json`: text of the introduction scroll.
-- `content/projects.config.json`: GitHub owner, and repositories to hide.
+- `content/projects.config.json`: GitHub owner, whether to show forks, and repositories to hide.
 - `src/app/season/`: which season it is. By whole months: spring starts in March, winter in December.
 - `src/app/world/seasons/*.ts`: one theme per season with its home, six premade landmarks, plants and weather. To add a landmark, write a `SceneBuilder` and add it to `landmarks`.
 - `src/app/world/layout.ts`: where projects stand and which landmark each gets. A newly created repository goes last, so it never moves the others.

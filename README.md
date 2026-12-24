@@ -30,4 +30,4 @@ GitHub pauses the daily run after 60 days without a commit; it can be turned on 
 
 ## Add a project
 
-Make a repository public and give it a description. To let "Check it out" open it directly, turn on GitHub Pages for it. To hide a repository, add its name to `exclude` in `content/projects.config.json`.
+Make a repository public and give it a description. To let "Check it out" open it directly, turn on GitHub Pages for it. Forks are not shown. To hide another repository, add its name to `exclude` in `content/projects.config.json`.

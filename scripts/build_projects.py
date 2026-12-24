@@ -92,7 +92,7 @@ def to_project(repo, owner):
 def select_projects(repos, config):
     """Oldest first, so a new repository never moves the existing landmarks."""
     excluded = {name.lower() for name in config["exclude"]}
-    listed = [repo for repo in repos if is_listed(repo, excluded)]
+    listed = [repo for repo in repos if is_listed(repo, excluded) and (config["showForks"] or not repo.get("fork"))]
     listed.sort(key=lambda repo: (str(repo.get("created_at", "")), repo["name"]))
     return [to_project(repo, config["owner"]) for repo in listed]
 
