@@ -174,6 +174,20 @@ test('a tap leaves no coloured overlay from the browser', async ({ page }) => {
   expect(new Set(colors)).toEqual(new Set(['rgba(0, 0, 0, 0)']));
 });
 
+test('every visit asks the server for the newest list of projects', async ({ page }) => {
+  const network = await page.context().newCDPSession(page);
+  await network.send('Network.enable');
+  const fromCache: boolean[] = [];
+  network.on('Network.responseReceived', ({ response }) => {
+    if (response.url.endsWith('/projects.json')) fromCache.push(!!response.fromDiskCache);
+  });
+  for (const season of ['winter', 'summer']) {
+    await page.goto(`/project/graphy_server?season=${season}`);
+    await expect(page.getByRole('heading', { name: 'Graphy server' })).toBeVisible();
+  }
+  expect(fromCache).toEqual([false, false]);
+});
+
 test('nothing is wider than a phone screen, even with a long name', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await mockProjects(page, [{ ...PROJECT, name: 'x'.repeat(100), playUrl: '' }]);

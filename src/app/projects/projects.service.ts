@@ -10,7 +10,8 @@ export class ProjectsService {
 
   private async load(): Promise<void> {
     try {
-      const reply = await fetch('/projects.json');
+      // GitHub Pages lets browsers keep files for ten minutes; `no-cache` checks for a newer list first.
+      const reply = await fetch('/projects.json', { cache: 'no-cache' });
       if (!reply.ok) throw new Error(`projects.json: ${reply.status}`);
       this.projects.set(parseProjects(await reply.json()));
       this.state.set('ready');
