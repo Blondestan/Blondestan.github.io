@@ -24,8 +24,8 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
-    "@fontsource/alegreya": "^5.3.1",
-    "@fontsource/almendra": "^5.3.1",
+    "@fontsource/alegreya": "^6.0.1",
+    "@fontsource/almendra": "^6.0.0",
     "rxjs": "~7.8.0",
     "three": "^0.188.0",
     "tslib": "^2.3.0"
